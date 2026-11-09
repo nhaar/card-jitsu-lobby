@@ -7,6 +7,7 @@ socket.connect("127.0.0.1",8080);
 
 
 var SHELL = new Object();
+var INTERFACE = new Object();
 var language = new Object();
 var cookie = new Object();
 cookie.mode = 1;
@@ -86,7 +87,21 @@ SHELL.sendJoinRoom = nothing;
 SHELL.getInventoryObjectById = nothing;
 SHELL.getMyInventoryArray = nothing;
 SHELL.isItemInMyInventory = isItemInMyInventory;
+
+function getCurrentInterface() {
+    return INTERFACE;
+}
+
+INTERFACE.showPrompt = nothing;
+INTERFACE.showEndGameScreen = nothing;
+
+function getCurrentEngine() {
+    return undefined;
+}
+
 _global.getCurrentShell = getCurrentShell;
+_global.getCurrentInterface = getCurrentInterface;
+_global.getCurrentEngine = getCurrentEngine;
 
 com.clubpenguin.util.Loader.setLocaleVersion(undefined);
 com.clubpenguin.util.Loader.setLocale(1);
