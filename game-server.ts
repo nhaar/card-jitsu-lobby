@@ -1,8 +1,10 @@
+import { Game } from "./game";
 import { Client } from "./server";
 
 export interface Context {
   client: Client;
   seat: number;
+  game: Game;
 }
 
 export type HandlerFunction = (ctx: Context, ...args: Array<string>) => void;
@@ -10,9 +12,19 @@ export type HandlerFunction = (ctx: Context, ...args: Array<string>) => void;
 export class GameServer {
   private handlers: Map<string, HandlerFunction>;
   private seats = new Map<Client, number>();
+  private game: Game;
   
   constructor(handlers: Array<[string, HandlerFunction]>) {
     this.handlers = new Map(handlers);
+    this.game = new Game({
+      name: 'Rockhopper',
+      color: 5,
+      rank: 2
+    }, {
+      name: 'Gary',
+      color: 1,
+      rank: 9
+    });
   }
 
   public handle(client: Client, data: string) {
@@ -41,7 +53,8 @@ export class GameServer {
 
     const ctx: Context = {
       client,
-      seat: seatNumber
+      seat: seatNumber,
+      game: this.game
     };
 
     handler(ctx, ...array.slice(2));
