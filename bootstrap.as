@@ -1,5 +1,6 @@
 var socket = new XMLSocket();
 
+var seat = Number(_root.seat);
 
 var SHELL = new Object();
 var INTERFACE = new Object();
@@ -154,6 +155,7 @@ _global.getCurrentAirtower = getCurrentAirtower;
 
 socket.onData = onData;
 socket.connect("127.0.0.1",8080);
+socket.send(String(seat));
 
 com.clubpenguin.util.Loader.setLocaleVersion(undefined);
 com.clubpenguin.util.Loader.setLocale(1);
