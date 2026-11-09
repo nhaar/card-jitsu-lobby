@@ -1,0 +1,94 @@
+var socket = new XMLSocket();
+socket.onData = function(src)
+{
+   trace("receive data: " + src);
+};
+socket.connect("127.0.0.1",8080);
+
+
+var SHELL = new Object();
+var language = new Object();
+var cookie = new Object();
+cookie.mode = 1;
+cookie.leave_room = "";
+
+var player_colours = new Object();
+player_colours[0] = "0x003366";
+player_colours[1] = "0x003366";
+player_colours[2] = "0x009900";
+player_colours[3] = "0xFF3399";
+player_colours[4] = "0x333333";
+player_colours[5] = "0xCC0000";
+player_colours[6] = "0xFF6600";
+player_colours[7] = "0xFFCC00";
+player_colours[8] = "0x660099";
+player_colours[9] = "0x996600";
+player_colours[10] = "0xFF6666";
+player_colours[11] = "0x006600";
+player_colours[12] = "0x0099CC";
+player_colours[13] = "0x8AE302";
+player_colours[14] = "0x93A0A4";
+player_colours[15] = "0x02A797";
+
+function getCurrentShell() {
+    return SHELL;
+}
+
+function getGameContentPath() {
+    return "content";
+}
+
+function getLocalizedString(str) {
+    return language[str];
+}
+
+function replace(what, _with, input_string)
+{
+   return input_string.split(what).join(_with);
+}
+
+function nothing() {
+    return undefined;
+}
+
+function setPlayerColoursObject(obj)
+{
+   player_colours = obj;
+}
+function getPlayerColoursObject()
+{
+   return player_colours;
+}
+function getPlayerHexFromId(id)
+{
+    return player_colours[id];
+}
+
+function getCookie() {
+    return cookie;
+}
+
+function isItemInMyInventory() {
+    return true;
+}
+
+SHELL.getGameContentPath = getGameContentPath;
+SHELL.getLocalizedString = getLocalizedString;
+SHELL.replace = replace;
+SHELL.getCurrentServerRoomId = nothing;
+SHELL.getPlayerHexFromId = getPlayerHexFromId;
+SHELL.stopGameMusic = nothing;
+SHELL.getCookie = getCookie;
+SHELL.joinGameFromIglooStatus = false;
+SHELL.setJoinGameFromIgloo = nothing;
+SHELL.sendJoinPlayerIgloo = nothing;
+SHELL.sendJoinRoom = nothing;
+SHELL.getInventoryObjectById = nothing;
+SHELL.getMyInventoryArray = nothing;
+SHELL.isItemInMyInventory = isItemInMyInventory;
+_global.getCurrentShell = getCurrentShell;
+
+com.clubpenguin.util.Loader.setLocaleVersion(undefined);
+com.clubpenguin.util.Loader.setLocale(1);
+var movies = ["card.swf","walk.swf","ambient.swf"];
+com.clubpenguin.util.Loader.loadAllMovies(this,movies);
