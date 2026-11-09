@@ -98,7 +98,8 @@ function getCurrentEngine() {
 }
 
 function send(ext, msg, args) {
-    socket.send("xt%" + msg + "%" + args.join("%"));
+    var argString = typeof(args) == "string" ? args : args.join("%");
+    socket.send("xt%" + msg + "%" + argString);
 }
 
 function addListener(msg, fn, scope) {
