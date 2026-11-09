@@ -1,15 +1,12 @@
 var socket = new XMLSocket();
-socket.onData = function(src)
-{
-   trace("receive data: " + src);
-};
-socket.connect("127.0.0.1",8080);
 
 
 var SHELL = new Object();
 var INTERFACE = new Object();
+var AIRTOWER = new Object();
 var language = new Object();
 var cookie = new Object();
+var listeners = new Object();
 cookie.mode = 1;
 cookie.leave_room = "";
 
@@ -99,9 +96,64 @@ function getCurrentEngine() {
     return undefined;
 }
 
+function send(ext, msg, args) {
+    socket.send("xt%" + msg + "%" + args.join("%"));
+}
+
+function addListener(msg, fn, scope) {
+    var listenersArray = listeners[msg];
+    if (listenersArray !== undefined) {
+        var index = -1;
+        for (var i = 0; i < listenersArray.length; i++) {
+            if (listenersArray[i].func == fn) {
+                index = i;
+            }
+        }
+
+        if (index != -1) {
+            return;
+        }
+    } else {
+        listenersArray = [];
+        listeners[msg] = listenersArray;
+    }
+
+    listenersArray.push({ func: fn, scope: scope });
+}
+
+function updateListeners(msg, obj) {
+    var listenersArray = listeners[msg];
+    if (listenersArray == undefined || listenersArray.length == 0) {
+        return false;
+    }
+    for (var i = 0; i < listenersArray.length; i++) {
+        var fn = listenersArray[i];
+        !fn.scope ? fn.func(obj) : fn.func.call(fn.scope, obj);
+    }
+    return true;
+}
+
+function onData(msg) {
+    var data = msg.split("%");
+    var type = data[0];
+    data[0] = -1;
+    updateListeners(type, data);
+}
+
+function getCurrentAirtower() {
+    return AIRTOWER;
+}
+
+AIRTOWER.send = send;
+AIRTOWER.addListener = addListener;
+
 _global.getCurrentShell = getCurrentShell;
 _global.getCurrentInterface = getCurrentInterface;
 _global.getCurrentEngine = getCurrentEngine;
+_global.getCurrentAirtower = getCurrentAirtower;
+
+socket.onData = onData;
+socket.connect("127.0.0.1",8080);
 
 com.clubpenguin.util.Loader.setLocaleVersion(undefined);
 com.clubpenguin.util.Loader.setLocale(1);
