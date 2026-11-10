@@ -1,10 +1,11 @@
-import { Game } from "./game";
+import { Game, Ninja } from "./game";
 import { Client } from "./server";
 
 export interface Context {
   client: Client;
   seat: number;
   game: Game;
+  send: (n: Client | Ninja | Array<Client | Ninja>, msg: string, ...args: Array<string | number>) => void;
 }
 
 export type HandlerFunction = (ctx: Context, ...args: Array<string>) => void;
@@ -12,6 +13,7 @@ export type HandlerFunction = (ctx: Context, ...args: Array<string>) => void;
 export class GameServer {
   private handlers: Map<string, HandlerFunction>;
   private seats = new Map<Client, number>();
+  private clients = new Map<number, Client>();
   private game: Game;
   
   constructor(handlers: Array<[string, HandlerFunction]>) {
@@ -33,6 +35,7 @@ export class GameServer {
       const targetSeatNumber = Number(data);
       if (!Number.isNaN(targetSeatNumber)) {
         this.seats.set(client, targetSeatNumber);
+        this.clients.set(targetSeatNumber, client);
       } else {
         throw new Error('First message received is not a number');
       }
@@ -54,7 +57,19 @@ export class GameServer {
     const ctx: Context = {
       client,
       seat: seatNumber,
-      game: this.game
+      game: this.game,
+      send: (n, msg, ...args) => {
+        if (!Array.isArray(n)) {
+          n = [n];
+        }
+        console.log('Sending: ', msg, args);
+        n.forEach(ninja => {
+          const c = ninja instanceof Ninja ? this.clients.get(ninja.seat) : ninja;
+          if (c !== undefined) {
+            c.send([msg, ...args].join('%'));
+          }
+        })
+      }
     };
 
     handler(ctx, ...array.slice(2));
