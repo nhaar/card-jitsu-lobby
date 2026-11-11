@@ -744,10 +744,10 @@ class com.clubpenguin.games.card.GameEngine extends com.clubpenguin.util.StateMa
    {
       // Runs a ninja animation and refreshes both players' colors and belt colors.
       this.battleController.animate(seat,name,noTieSfx);
-      this.battleController.setColor(this.myPlayer);
-      this.battleController.setBeltColor(this.myPlayer);
-      this.battleController.setColor(this.opponent);
-      this.battleController.setBeltColor(this.opponent);
+      this.battleController.setColor(this.seatMap[0]);
+      this.battleController.setBeltColor(this.seatMap[0]);
+      this.battleController.setColor(this.seatMap[1]);
+      this.battleController.setBeltColor(this.seatMap[1]);
    }
    function ninjaBattle(win, seat)
    {
