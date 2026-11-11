@@ -160,5 +160,5 @@ socket.send(String(seat));
 
 com.clubpenguin.util.Loader.setLocaleVersion(undefined);
 com.clubpenguin.util.Loader.setLocale(1);
-var movies = ["card.swf","walk.swf","ambient.swf"];
+var movies = [seat == -1 ? "spec.swf" : "card.swf","walk.swf","ambient.swf"];
 com.clubpenguin.util.Loader.loadAllMovies(this,movies);
