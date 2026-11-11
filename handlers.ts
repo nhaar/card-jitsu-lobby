@@ -14,7 +14,7 @@ function handleUpdateSeats(ctx: Context) {
 
 function handleDeal(ctx: Context, amount: number) {
     const cards = ctx.game.deal(ctx.seat, amount);
-    ctx.send(ctx.game.players, 'zm', 'deal', ctx.seat, ...cards);
+    ctx.send(null, 'zm', 'deal', ctx.seat, ...cards);
 }
 
 function handleMove(ctx: Context, ...args: Array<string | number>) {
