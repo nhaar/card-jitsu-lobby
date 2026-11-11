@@ -103,6 +103,9 @@ class com.clubpenguin.games.card.GameEngine extends com.clubpenguin.util.StateMa
       }
       else
       {
+         if (o.instr == "judge") {
+            this.changeState("stateJudge");
+         }
          this.handleEvent("onGameMove",o)
       }
    }
@@ -255,11 +258,6 @@ class com.clubpenguin.games.card.GameEngine extends com.clubpenguin.util.StateMa
                player = new com.clubpenguin.games.card.CardPlayer(seatId,nickname,com.clubpenguin.games.card.GameEngine.SHELL.getPlayerHexFromId(colorId),rank);
                this.playerList.push(player);
                this.seatMap[seatId] = player;
-               // if(this.opponent == null)
-               // {
-               //    this.opponent = player;
-               // }
-               // }
             }
             this.updatePlayerName();
          }
@@ -407,7 +405,7 @@ class com.clubpenguin.games.card.GameEngine extends com.clubpenguin.util.StateMa
             cardIndex = cardIndex + 1;
          }
          this.log("[ERROR] - NO AVAILABLE CARDS FOR PICK UP - myPlayer.dealts: " + this.myPlayer.dealts);
-         this.clientProxy.sendGameMovePickMessage("death",this.opponent.seat);
+         // this.clientProxy.sendGameMovePickMessage("death",);
          this.changeState("stateJudge");
       }
       // A server move advances the current phase.
@@ -490,34 +488,27 @@ class com.clubpenguin.games.card.GameEngine extends com.clubpenguin.util.StateMa
                   unusedResultField = utEventData.data.shift();
                   winningCard = this.seatMap[winningSeat].pick;
                   this.sequence.addDelay(1000);
-                  this.sequence.addFunction({i:this.opponent.pick,f:"flip",p:[0.25]});
+                  this.sequence.addFunction({i:this.seatMap[0].pick,f:"flip",p:[0.25]});
+                  this.sequence.addFunction({i:this.seatMap[1].pick,f:"flip",p:[0.25]});
                   this.sequence.addDelay(500);
                   this.powerController.doPowPreJudge();
                   if(winningSeat == -1)
                   {
-                     this.sequence.addFunction({i:this.myPlayer,f:"cardLose",p:[""]});
-                     this.sequence.addFunction({i:this.opponent,f:"cardLose",p:[""]});
+                     this.sequence.addFunction({i:this.seatMap[0],f:"cardLose",p:[""]});
+                     this.sequence.addFunction({i:this.seatMap[1],f:"cardLose",p:[""]});
                      this.powerController.doPowPostJudge();
                      this.sequence.addFunction({i:this,f:"ninjaBattle",p:[winningCard,winningSeat]});
                      this.dLearningManager.playerLostRound();
                      return;
                   }
-                  if(winningSeat == this.myPlayer.seat)
-                  {
-                     this.sequence.addFunction({i:this.myPlayer,f:"cardWin",p:[""]});
-                     this.sequence.addFunction({i:this.opponent,f:"cardLose",p:[""]});
-                     this.powerController.doPowPostJudge();
-                     this.sequence.addFunction({i:this.myPlayer,f:"arrangeWinCards",p:[]});
-                     this.sequence.addFunction({i:this,f:"ninjaBattle",p:[winningCard,winningSeat]});
-                     this.dLearningManager.playerWonRound();
-                     return;
-                  }
-                  this.sequence.addFunction({i:this.myPlayer,f:"cardLose",p:[""]});
-                  this.sequence.addFunction({i:this.opponent,f:"cardWin",p:[""]});
+                  var winningPlayer = this.seatMap[winningSeat];
+                  var losingPlayer = this.seatMap[(winningSeat + 1) % 2];
+
+                  this.sequence.addFunction({i:winningPlayer,f:"cardWin",p:[""]});
+                  this.sequence.addFunction({i:losingPlayer,f:"cardLose",p:[""]});
                   this.powerController.doPowPostJudge();
-                  this.sequence.addFunction({i:this.opponent,f:"arrangeWinCards",p:[]});
+                  this.sequence.addFunction({i:winningPlayer,f:"arrangeWinCards",p:[]});
                   this.sequence.addFunction({i:this,f:"ninjaBattle",p:[winningCard,winningSeat]});
-                  this.dLearningManager.playerLostRound();
                   return;
                   break;
                case "power":
@@ -627,7 +618,8 @@ class com.clubpenguin.games.card.GameEngine extends com.clubpenguin.util.StateMa
          }
          else
          {
-            this.oGameOverData.winseat != this.myPlayer.seat ? this.opponent.pick.terminate() : this.myPlayer.pick.terminate();
+            this.seatMap[this.oGameOverData.winSeat].pick.terminate();
+            // this.oGameOverData.winseat != this.myPlayer.seat ? this.opponent.pick.terminate() : this.myPlayer.pick.terminate();
          }
          this.sequence.addFunction({i:this,f:"ninjaAnimate",p:["tie",null,true]});
          this.sequence.addDelay(2500);
