@@ -1,11 +1,11 @@
-import type { WebSocket } from "ws";
+import { Connection } from "./net/connection.js";
 
 export interface Player {
   sessionId: string;
   name: string;
   rank: number;
   color: number;
-  socket: WebSocket;
+  socket: Connection;
 }
 
 export interface Room {

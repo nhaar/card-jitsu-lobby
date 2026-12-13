@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import type { WebSocket } from "ws";
+import type { Connection } from "./net/connection.js";
 import type { Player, Room } from "./types.js";
 
 export const MAX_PLAYERS = 2;
@@ -8,9 +8,9 @@ export const DEFAULT_ROOM_ID = "room-1";
 
 export interface NewPlayerData {
   name: string;
-  color: number;
   rank: number;
-  socket: WebSocket;
+  color: number;
+  socket: Connection;
 }
 
 export type AddPlayerResult =
