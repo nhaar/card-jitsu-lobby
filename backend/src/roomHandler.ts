@@ -40,6 +40,12 @@ export class RoomHandler {
     return room ? [...room.players.values()] : [];
   }
 
+  isFull(roomId: string): boolean {
+    const room = this.rooms.get(roomId);
+    if (!room) return false;
+    return (room.players.size >= MAX_PLAYERS);
+  }
+
   checkAvailable(roomId: string): true | CantJoinError {
     const room = this.rooms.get(roomId);
     if (!room) return 'ROOM_NOT_FOUND';
