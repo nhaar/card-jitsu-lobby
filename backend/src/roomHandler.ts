@@ -1,6 +1,10 @@
 import { randomUUID } from "node:crypto";
 import type { Connection } from "./net/connection.js";
 import type { Player, Room } from "./types.js";
+import type { PenguinInfo } from "./game/game.js";
+import { GameServer, type HandlerFunction } from "./game/gameServer.js";
+import { gameHandlers as defaultGameHandlers } from "./game/handlers.js";
+import type { Client } from "./servers/swfServer.js";
 
 export const MAX_PLAYERS = 2;
 export const DEFAULT_ROOM_ID = "room-1";
@@ -18,10 +22,29 @@ export type AddPlayerResult =
   | { ok: true; player: Player }
   | { ok: false; reason: CantJoinError };
 
+export type AttachSwfClientResult =
+  | { ok: true }
+  | { ok: false; reason: "ROOM_NOT_FOUND" | "SESSION_NOT_FOUND" | "GAME_NOT_STARTED" };
+
+/** Fisher-Yates shuffle (returns a new array). */
+function shuffle<T>(items: readonly T[]): T[] {
+  const result = [...items];
+  for (let i = result.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [result[i], result[j]] = [result[j]!, result[i]!];
+  }
+  return result;
+}
+
 export class RoomHandler {
   private rooms = new Map<string, Room>();
+  /** map client -> their game */
+  private swfGames = new Map<Client, GameServer>();
+  /** Game message handlers */
+  private gameHandlers: Array<[string, HandlerFunction]>;
 
-  constructor() {
+  constructor(gameHandlers: Array<[string, HandlerFunction]> = defaultGameHandlers) {
+    this.gameHandlers = gameHandlers;
     // hardcoded room until this is implemented
     this.rooms.set(DEFAULT_ROOM_ID, this.buildRoom(DEFAULT_ROOM_ID));
   }
@@ -40,10 +63,29 @@ export class RoomHandler {
     return room ? [...room.players.values()] : [];
   }
 
-  isFull(roomId: string): boolean {
+  /**
+   * Starts the room's game once it is full: seats the players randomly (0 or 1)
+   * and creates the room's GameServer. Returns true if the game is running,
+   * including when it was already started (seats are never reshuffled).
+   */
+  startGameIfReady(roomId: string): boolean {
     const room = this.rooms.get(roomId);
     if (!room) return false;
-    return (room.players.size >= MAX_PLAYERS);
+    if (room.gameServer) return true;
+    if (room.players.size < MAX_PLAYERS) return false;
+
+    const seated = shuffle([...room.players.values()]);
+    seated.forEach((player, seat) => {
+      player.seat = seat;
+    });
+
+    const penguins = seated.map((p): PenguinInfo => ({
+      name: p.name,
+      rank: p.rank,
+      color: p.color
+    }));
+    room.gameServer = new GameServer(this.gameHandlers, [penguins[0], penguins[1]]);
+    return true;
   }
 
   checkAvailable(roomId: string): true | CantJoinError {
@@ -67,6 +109,7 @@ export class RoomHandler {
       rank: data.rank,
       color: data.color,
       socket: data.socket,
+      seat: -1
     };
     room.players.set(player.sessionId, player);
     return { ok: true, player };
@@ -81,6 +124,48 @@ export class RoomHandler {
   }
 
   private buildRoom(id: string): Room {
-    return { id, players: new Map(), reservations: new Map() };
+    return { id, players: new Map(), reservations: new Map(), gameServer: null };
+  }
+
+  /**
+   * Seat the client to the respective seat in the game server
+   */
+  attachSwfClient(roomId: string, sessionId: string, client: Client): AttachSwfClientResult {
+    const room = this.rooms.get(roomId);
+    if (!room) return { ok: false, reason: "ROOM_NOT_FOUND" };
+
+    const player = room.players.get(sessionId);
+    if (!player) return { ok: false, reason: "SESSION_NOT_FOUND" };
+
+    const seat = player.seat;
+    if (!room.gameServer || seat === undefined) return { ok: false, reason: "GAME_NOT_STARTED" };
+
+    room.gameServer.attach(client, seat);
+    this.swfGames.set(client, room.gameServer);
+    return { ok: true };
+  }
+
+  /**
+   * Routes a message from a SWF client to its game
+   */
+  handleSwfMessage(client: Client, data: string): void {
+    const gameServer = this.swfGames.get(client);
+    if (!gameServer) {
+      console.warn("[game] message from a client that is not attached to a game:", data);
+      return;
+    }
+
+    try {
+      gameServer.handle(client, data);
+    } catch (err) {
+      console.error("[game] error while handling message:", data, err);
+    }
+  }
+
+  detachSwfClient(client: Client): void {
+    const gameServer = this.swfGames.get(client);
+    if (!gameServer) return;
+    gameServer.detach(client);
+    this.swfGames.delete(client);
   }
 }

@@ -73,7 +73,7 @@ export function createWebServer(roomHandler: RoomHandler): LogicalServer {
           session = { roomId: msg.roomId, sessionId: result.player.sessionId };
           if (msg.reservationId) roomHandler.releaseReservation(msg.roomId, msg.reservationId);
 
-          const ready = roomHandler.isFull(msg.roomId);
+          const ready = roomHandler.startGameIfReady(msg.roomId);
 
           send(connection, {
             type: "joined",

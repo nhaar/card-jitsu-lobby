@@ -1,3 +1,4 @@
+import { GameServer } from "./game/gameServer.js";
 import { Connection } from "./net/connection.js";
 
 export interface Player {
@@ -6,6 +7,7 @@ export interface Player {
   rank: number;
   color: number;
   socket: Connection;
+  seat: number;
 }
 
 export interface Room {
@@ -14,4 +16,5 @@ export interface Room {
   players: Map<string, Player>;
   /** reservationId -> expiry timestamp (ms) */
   reservations: Map<string, number>;
+  gameServer: GameServer | null;
 }
