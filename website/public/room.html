@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Room</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="room.css">
+  <script src="ruffle/ruffle.js"></script>
+  <script type="module" src="room.js"></script>
+</head>
+<body>
+  <main class="room">
+    <header class="room-header">
+      <a class="back" href="index.html">Back</a>
+      <div class="room-info">
+        <h1 id="room-title">Room</h1>
+        <p id="room-meta"></p>
+      </div>
+    </header>
+
+    <p id="status" role="status" aria-live="polite"></p>
+
+    <div id="stage" class="stage">
+      <p class="stage-empty">The game starts once the server sends a session.</p>
+    </div>
+  </main>
+</body>
+</html>
