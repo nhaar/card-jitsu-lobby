@@ -53,13 +53,29 @@ export class RoomHandler {
 
   constructor(gameHandlers: Array<[string, HandlerFunction]> = defaultGameHandlers) {
     this.gameHandlers = gameHandlers;
-    // hardcoded room until this is implemented
-    this.rooms.set(DEFAULT_ROOM_ID, this.buildRoom(DEFAULT_ROOM_ID));
   }
 
-  /** To be implemented later. */
-  createRoom(): never {
-    throw new Error("createRoom is not implemented yet");
+  createRoom(name: string): boolean {
+    if (this.rooms.has(name)) {
+      return false;
+    }
+    this.rooms.set(name, this.buildRoom(name));
+    return true;
+  }
+
+  deleteRoom(name: string): boolean {
+    // TODO abort game sockets and properly clean things
+    return this.rooms.delete(name);
+  }
+
+  getRoomInfo() {
+    return {
+      rooms: [...this.rooms.entries()].map(([room, info]) => ({
+      name: room,
+      players: info.players.size,
+      inProgress: info.gameServer !== null,
+      spectators: info.spectators.size
+    }))};
   }
 
   getRoom(roomId: string): Room | undefined {

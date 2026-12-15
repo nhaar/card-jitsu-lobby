@@ -1,3 +1,4 @@
+import { SECRET } from "../../env.js";
 import type { RoomHandler } from "../../roomHandler.js";
 import type { Router } from "../router.js";
 import { requireString } from "../validation.js";
@@ -15,7 +16,69 @@ export function registerRoomRoutes(router: Router, roomHandler: RoomHandler): vo
     } else {
       ctx.json(result === "ROOM_NOT_FOUND" ? 404 : 409, {
         success: false,
-        reason: result,
+        reason: result
+      });
+    }
+  });
+
+  router.post('/create', async (ctx) => {
+    const body = await ctx.readJson();
+    const password = requireString(body, "secret");
+
+    if (password === SECRET) {
+      const name = requireString(body, "name");
+      const added = roomHandler.createRoom(name);
+      if (added) {
+        ctx.json(200, {
+          success: true
+        });
+      } else {
+        ctx.json(409, {
+          sucess: false,
+          reason: "NAME_CONFLICT"
+        });
+      }
+    } else {
+      ctx.json(403, {
+        success: false,
+        reason: "INCORRECT_PASSWORD"
+      });
+    }
+  });
+  router.post('/info', async (ctx) => {
+    const body = await ctx.readJson();
+    const password = requireString(body, "secret");
+
+    if (password === SECRET) {
+        ctx.json(200, roomHandler.getRoomInfo());
+    } else {
+      ctx.json(403, {
+        success: false,
+        reason: "INCORRECT_PASSWORD"
+      });
+    }
+  });
+  router.post('/create', async (ctx) => {
+    const body = await ctx.readJson();
+    const password = requireString(body, "secret");
+
+    if (password === SECRET) {
+      const name = requireString(body, "name");
+      const removed = roomHandler.createRoom(name);
+      if (removed) {
+        ctx.json(200, {
+          success: true
+        });
+      } else {
+        ctx.json(404, {
+          success: false,
+          reason: "ROOM_NOT_FOUND"
+        });
+      }
+    } else {
+      ctx.json(403, {
+        success: false,
+        reason: "INCORRECT_PASSWORD"
       });
     }
   });
