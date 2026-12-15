@@ -3,13 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Join a room</title>
+  <title>Card-Jitsu</title>
   <link rel="stylesheet" href="styles.css">
   <script type="module" src="main.js"></script>
 </head>
 <body>
   <main class="card">
-    <h1>Join a room</h1>
+    <h1 id="title">JOIN A MATCH</h1>
 
     <form id="connect-form" novalidate>
       <div class="field">
@@ -18,7 +18,7 @@
       </div>
 
       <div class="field">
-        <label for="player-name">Name</label>
+        <label for="player-name">Penguin Name</label>
         <input id="player-name" name="name" type="text" autocomplete="off" required>
       </div>
 
@@ -28,7 +28,7 @@
           <div id="rank-trigger" class="select-trigger" role="combobox" tabindex="0"
                aria-labelledby="rank-label" aria-haspopup="listbox"
                aria-controls="rank-list" aria-expanded="false">
-            <span class="select-value is-placeholder">Select a rank</span>
+            <span class="select-value is-placeholder">Select ninja status</span>
           </div>
 
           <ul id="rank-list" class="select-list" role="listbox" aria-labelledby="rank-label" hidden>

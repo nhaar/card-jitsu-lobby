@@ -1,4 +1,4 @@
-import { env } from "./env";
+import { env } from "./env.js";
 
 export function selectElement<T extends Element>(selector: string): T {
   const el = document.querySelector<T>(selector);

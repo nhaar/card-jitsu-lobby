@@ -1,4 +1,3 @@
-import { env } from "./env.js";
 import { post, selectElement } from "./dom.js";
 
 const form = selectElement<HTMLFormElement>("#connect-form");
