@@ -9,8 +9,6 @@ interface JoinMessage {
   name: string;
   rank: number;
   color: number;
-  /** Optional: release the reserved seat if player is going through website normally */
-  reservationId?: string;
 }
 
 interface SpectateMessage {
@@ -26,8 +24,7 @@ function parseJoin(m: any): JoinMessage | null {
     typeof m.roomId === "string" && m.roomId &&
     typeof m.name === "string" && m.name.trim() && m.name.length <= 32 &&
     typeof m.rank === "number" &&
-    typeof m.color === "number" &&
-    (m.reservationId === undefined || typeof m.reservationId === "string")
+    typeof m.color === "number"
   ) {
     return m as JoinMessage;
   }
@@ -87,8 +84,6 @@ function handleJoin({ roomHandler, connection, setSession }: ConnectionContext, 
   }
 
   setSession({ kind: "player", roomId: msg.roomId, sessionId: result.player.sessionId });
-  if (msg.reservationId) roomHandler.releaseReservation(msg.roomId, msg.reservationId);
-
   const ready = roomHandler.startGameIfReady(msg.roomId);
 
   send(connection, {
@@ -127,9 +122,7 @@ function handleSpectate({ roomHandler, connection, setSession }: ConnectionConte
 }
 
 function leaveRoom(roomHandler: RoomHandler, connection: Connection, session: Session | null): void {
-  if (session?.roomId) {
-    roomHandler.removeClient(session.roomId, connection);
-  }
+  if (session) roomHandler.removeClient(session.roomId, connection);
 }
 
 /** Creates the web server that handles the room joining */

@@ -6,6 +6,8 @@ const JOIN_TIMEOUT_MS = 10_000;
 
 export interface Client {
   send: (str: string) => void;
+  /** Closes the connection without sending anything */
+  close: () => void;
 }
 
 export type SwfMessageHandler = (client: Client, data: string) => void;
@@ -49,6 +51,7 @@ export function createSwfServer(
     accept(connection) {
       const client: Client = {
         send: (str) => connection.send(str + "\0", true),
+        close: () => connection.terminate(),
       };
       let pending = "";
       let joined = false;

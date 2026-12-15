@@ -9,6 +9,9 @@ import type { Client } from "./servers/swfServer.js";
 export const MAX_PLAYERS = 2;
 export const DEFAULT_ROOM_ID = "room-1";
 
+/** Message that is sent to web sockets upon the room being closed */
+const ROOM_TERMINATED_MESSAGE = JSON.stringify({ type: "terminated" });
+
 export interface NewPlayerData {
   name: string;
   rank: number;
@@ -63,9 +66,28 @@ export class RoomHandler {
     return true;
   }
 
+  /**
+   * Deletes a room and frees everything from memory
+   * Returns false if the room doesn't exist
+   */
   deleteRoom(name: string): boolean {
-    // TODO abort game sockets and properly clean things
-    return this.rooms.delete(name);
+    const room = this.rooms.get(name);
+    if (!room) return false;
+
+    this.rooms.delete(name);
+
+    
+    const webConnections = [...[...room.players.values()].map((p) => p.socket), ...room.spectators];
+    for (const connection of webConnections) {
+      connection.terminate(ROOM_TERMINATED_MESSAGE);
+    }
+    
+    for (const [client, game] of this.swfGames) {
+      // .close() has the responsibility of freeing from memory
+      if (game === room.gameServer) client.close();
+    }
+
+    return true;
   }
 
   getRoomInfo() {
@@ -164,12 +186,8 @@ export class RoomHandler {
     return room ? [...room.spectators] : [];
   }
 
-  releaseReservation(roomId: string, reservationId: string): void {
-    this.rooms.get(roomId)?.reservations.delete(reservationId);
-  }
-
   private buildRoom(id: string): Room {
-    return { id, players: new Map(), reservations: new Map(), spectators: new Set(), gameServer: null };
+    return { id, players: new Map(), spectators: new Set(), gameServer: null };
   }
 
   /**

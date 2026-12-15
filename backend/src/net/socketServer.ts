@@ -2,6 +2,9 @@ import { WebSocket, WebSocketServer } from "ws";
 import type { Connection } from "./connection.js";
 import type { ConnectionRouter } from "./connectionRouter.js";
 
+// How long to wait to write the message before dropping a socket on termination
+const FLUSH_TIMEOUT_MS = 1000;
+
 /**
  * Starts the websocket server, delegating all logic to the router
  */
@@ -14,6 +17,18 @@ export function startSocketServer(router: ConnectionRouter, port: number): WebSo
         if (ws.readyState === WebSocket.OPEN) ws.send(message, { binary: binary });
       },
       close: () => ws.close(),
+      terminate: (finalMessage) => {
+        if (finalMessage === undefined || ws.readyState !== WebSocket.OPEN) {
+          ws.terminate();
+          return;
+        }
+        // the timer looks out for a peer that is not reading messages, which is then force closed
+        const timer = setTimeout(() => ws.terminate(), FLUSH_TIMEOUT_MS);
+        ws.send(finalMessage, { binary: false }, () => {
+          clearTimeout(timer);
+          ws.terminate();
+        });
+      },
     };
 
     const listener = router.accept(connection);

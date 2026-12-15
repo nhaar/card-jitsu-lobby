@@ -10,6 +10,11 @@ export interface Connection {
    */
   send(message: string, binary: boolean): void;
   close(): void;
+  /**
+   * Shuts the connection down immediately, without waiting for the peer's
+   * closing handshake. If given, writes a final message before closing
+   */
+  terminate(finalMessage?: string): void;
 }
 
 /** A listener that handles a connection's life cycle in a socket */

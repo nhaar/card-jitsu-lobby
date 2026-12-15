@@ -58,13 +58,13 @@ export function registerRoomRoutes(router: Router, roomHandler: RoomHandler): vo
       });
     }
   });
-  router.post('/create', async (ctx) => {
+  router.post('/delete', async (ctx) => {
     const body = await ctx.readJson();
     const password = requireString(body, "secret");
 
     if (password === SECRET) {
       const name = requireString(body, "name");
-      const removed = roomHandler.createRoom(name);
+      const removed = roomHandler.deleteRoom(name);
       if (removed) {
         ctx.json(200, {
           success: true
