@@ -48,7 +48,27 @@ h1 {
   letter-spacing: -0.01em;
 }
 
+/* small heading above a group of fields */
+.section-label {
+  margin: 0 0 0.9rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* line separating two groups of fields */
+.divider {
+  margin: 0.4rem 0 1.25rem;
+  border: 0;
+  border-top: 1px solid var(--line);
+}
+
 .field { margin-bottom: 1.1rem; }
+
+/* fields after the divider sit closer to the button */
+.divider ~ .field { margin-bottom: 0.75rem; }
 
 label, .label {
   display: block;
@@ -168,6 +188,36 @@ button {
 }
 
 button:disabled { opacity: 0.6; cursor: progress; }
+
+button {
+  min-height: 3.6rem;
+  margin-top: 1rem;
+  border: 5px solid #1f3566;
+  border-radius: 12px;
+  background: #0280cd;
+  color: #fff;
+  font-size: 1.6rem;
+  font-weight: 700;
+  box-shadow:
+    inset 2px 2px 0 #7cc8f5,
+    3px 3px 0 #7cc8f5,
+    -3px -3px 0 #34549b;
+}
+
+button:hover:not(:disabled) { background: #0056a6; }
+
+button:active:not(:disabled) {
+  transform: translate(2px, 2px);
+  box-shadow:
+    inset 2px 2px 0 #7cc8f5,
+    1px 1px 0 #7cc8f5,
+    -3px -3px 0 #34549b;
+}
+
+button:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 6px;
+}
 
 #status {
   min-height: 1.4em;
