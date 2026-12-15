@@ -24,7 +24,7 @@ export interface NewPlayerData {
   socket: Connection;
 }
 
-type CantJoinError = "ROOM_NOT_FOUND" | "ROOM_FULL";
+type CantJoinError = "ROOM_NOT_FOUND" | "ROOM_FULL" | "NAME_TAKEN";
 
 export type AddPlayerResult =
   | { ok: true; player: Player }
@@ -176,6 +176,7 @@ export class RoomHandler {
     const room = this.rooms.get(roomId);
     if (!room) return { ok: false, reason: "ROOM_NOT_FOUND" };
     if (room.players.size >= MAX_PLAYERS) return { ok: false, reason: "ROOM_FULL" };
+    if (this.isNameTaken(roomId, data.name)) return { ok: false, reason: "NAME_TAKEN" };
 
     const player: Player = {
       sessionId: randomUUID(),
@@ -279,5 +280,18 @@ export class RoomHandler {
         this.cleanRoom(room, "CANCELED");
       }
     }
+  }
+
+  public isNameTaken(roomId: string, name: string): boolean {
+    const room = this.rooms.get(roomId);
+    if (room) {
+      for (const player of room.players.values()) {
+        if (player.name === name) {
+          return true;
+        }
+      }
+    }
+
+    return false;
   }
 }

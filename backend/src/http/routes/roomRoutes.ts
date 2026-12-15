@@ -10,9 +10,17 @@ export function registerRoomRoutes(router: Router, roomHandler: RoomHandler): vo
 
     const result = roomHandler.checkAvailable(roomId);
     if (result === true) {
-      ctx.json(200, {
-        success: true
-      });
+      const name = requireString(body, "name");
+      if (roomHandler.isNameTaken(roomId, name)) {
+        ctx.json(403, {
+          success: false,
+          reason: "NAME_TAKEN"
+        });
+      } else {
+        ctx.json(200, {
+          success: true
+        });
+      }
     } else {
       ctx.json(result === "ROOM_NOT_FOUND" ? 404 : 409, {
         success: false,
