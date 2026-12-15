@@ -1,0 +1,17 @@
+{
+  "name": "lobby",
+  "private": true,
+  "scripts": {
+    "clean": "node scripts/static.mjs clean",
+    "copy": "node scripts/static.mjs copy",
+    "build": "npm run clean && tsc && npm run copy",
+    "watch": "npm run copy && tsc --watch",
+    "serve": "npx serve dist"
+  },
+  "dependencies": {
+    "@ruffle-rs/ruffle": "latest"
+  },
+  "devDependencies": {
+    "typescript": "^5.6.0"
+  }
+}
