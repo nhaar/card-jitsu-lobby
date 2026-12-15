@@ -184,10 +184,16 @@ export class Game {
   private cards = new Map<number, Card>();
   private valueModifier: [number, number] = [0, 0];
   private swapValue: boolean = false;
+  public readonly onWin: () => void;
+  private finished = false;
 
-  constructor(p1: PenguinInfo, p2: PenguinInfo) {
+  constructor(p1: PenguinInfo, p2: PenguinInfo, onWin: () => void) {
     this.n1 = new Ninja(p1, 0);
     this.n2 = new Ninja(p2, 1);
+    this.onWin = () => {
+      this.finished = true;
+      onWin();
+    };
   }
 
   public get players() {
@@ -337,5 +343,9 @@ export class Game {
     this.players.forEach(n => n.unblockElement());
 
     return winIndex;
+  }
+
+  public isFinished() {
+    return this.finished;
   }
 }

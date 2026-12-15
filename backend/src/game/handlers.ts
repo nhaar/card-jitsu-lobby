@@ -2,6 +2,8 @@ import type { HandlerFunction, Context } from "./gameServer.js";
 
 import { COLOR_DISCARD_POWER_CARDS, ELEMENT_BLOCK_POWER_CARDS, ELEMENT_DISCARD_POWER_CARDS, Ninja, ON_PLAYED_POWER_CARDS, SELF_EFFECT_POWER_CARDS } from "./game.js";
 
+const GAME_FINISHED_TIMER_MS = 10_000;
+
 function handleEnterGame(ctx: Context) {
     const PLAYER_COUNT = 2;
     const info = ctx.game.players[ctx.seat].info;
@@ -81,8 +83,10 @@ function handlePick(ctx: Context, sessionId: number) {
         ctx.send(null, 'zm', 'judge', winner);
 
         if (winningHand !== undefined) {
-            // TODO free from memory
             ctx.send(null, 'czo', 0, winningHand.seat, ...winningHand.cards);
+            setTimeout(() => {
+                ctx.game.onWin();
+            }, GAME_FINISHED_TIMER_MS);
         }
     }
 }

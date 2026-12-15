@@ -115,6 +115,7 @@ export function createSwfServer(
           if (pending.length > MAX_PENDING_CHARS) connection.close();
         },
         onClose: () => {
+          roomHandler.cancelIfInGame(client);
           clearTimeout(joinTimeout);
           if (joined) onDisconnect?.(client);
         },

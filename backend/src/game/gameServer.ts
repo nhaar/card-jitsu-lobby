@@ -16,10 +16,15 @@ export class GameServer {
   private clients = new Map<number, Client>();
   private spectators = new Set<Client>();
   private game: Game;
+  private canceled = false;
 
-  constructor(handlers: Array<[string, HandlerFunction]>, penguins: [PenguinInfo, PenguinInfo]) {
+  constructor(
+    handlers: Array<[string, HandlerFunction]>,
+    penguins: [PenguinInfo, PenguinInfo],
+    onWin: () => void
+  ) {
     this.handlers = new Map(handlers);
-    this.game = new Game(penguins[0], penguins[1]);
+    this.game = new Game(penguins[0], penguins[1], onWin);
   }
 
   /**
@@ -80,5 +85,13 @@ export class GameServer {
     };
 
     handler(ctx, ...array.slice(2));
+  }
+
+  public isFinished() {
+    return this.game.isFinished() || this.canceled;
+  }
+
+  public forceSetFinished() {
+    this.canceled = true;
   }
 }

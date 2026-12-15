@@ -9,8 +9,13 @@ import type { Client } from "./servers/swfServer.js";
 export const MAX_PLAYERS = 2;
 export const DEFAULT_ROOM_ID = "room-1";
 
+type TerminationReason = "DELETED" | "FINISHED" | "CANCELED";
+
 /** Message that is sent to web sockets upon the room being closed */
-const ROOM_TERMINATED_MESSAGE = JSON.stringify({ type: "terminated" });
+type TerminationMessage = {
+  type: "terminated";
+  reason: TerminationReason;
+};
 
 export interface NewPlayerData {
   name: string;
@@ -51,6 +56,7 @@ export class RoomHandler {
   private rooms = new Map<string, Room>();
   /** map client -> their game */
   private swfGames = new Map<Client, GameServer>();
+  private gamesToRooms = new Map<GameServer, Room>();
   /** Game message handlers */
   private gameHandlers: Array<[string, HandlerFunction]>;
 
@@ -67,19 +73,22 @@ export class RoomHandler {
   }
 
   /**
-   * Deletes a room and frees everything from memory
-   * Returns false if the room doesn't exist
+   * Frees room from memory and notify clients of the reason
+   * Returns true if room existed
    */
-  deleteRoom(name: string): boolean {
+  private cleanRoom(name: string, reason: TerminationReason): boolean {
     const room = this.rooms.get(name);
     if (!room) return false;
 
     this.rooms.delete(name);
-
     
     const webConnections = [...[...room.players.values()].map((p) => p.socket), ...room.spectators];
     for (const connection of webConnections) {
-      connection.terminate(ROOM_TERMINATED_MESSAGE);
+      const message: TerminationMessage = {
+        type: "terminated",
+        reason: reason
+      };
+      connection.terminate(JSON.stringify(message));
     }
     
     for (const [client, game] of this.swfGames) {
@@ -87,7 +96,19 @@ export class RoomHandler {
       if (game === room.gameServer) client.close();
     }
 
+    if (room.gameServer) {
+      this.gamesToRooms.delete(room.gameServer);
+    }
+
     return true;
+  }
+
+  /**
+   * Deletes a room and frees everything from memory
+   * Returns false if the room doesn't exist
+   */
+  deleteRoom(name: string): boolean {
+    return this.cleanRoom(name, "DELETED");
   }
 
   getRoomInfo() {
@@ -130,7 +151,14 @@ export class RoomHandler {
       rank: p.rank,
       color: p.color
     }));
-    room.gameServer = new GameServer(this.gameHandlers, [penguins[0], penguins[1]]);
+    room.gameServer = new GameServer(
+      this.gameHandlers,
+      [penguins[0], penguins[1]],
+      () => {
+        this.cleanRoom(room.id, "FINISHED");
+      }
+    );
+    this.gamesToRooms.set(room.gameServer, room);
     return true;
   }
 
@@ -239,5 +267,17 @@ export class RoomHandler {
     if (!gameServer) return;
     gameServer.detach(client);
     this.swfGames.delete(client);
+  }
+
+  cancelIfInGame(client: Client): void {
+    const gameServer = this.swfGames.get(client);
+    if(gameServer && !gameServer.isFinished()) {
+      const room = this.gamesToRooms.get(gameServer)?.id;
+      // force set to prevent a loop
+      gameServer.forceSetFinished();
+      if (room !== undefined) {
+        this.cleanRoom(room, "CANCELED");
+      }
+    }
   }
 }
