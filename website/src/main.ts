@@ -1,5 +1,5 @@
 import { env } from "./env.js";
-import { selectElement } from "./dom.js";
+import { post, selectElement } from "./dom.js";
 
 const form = selectElement<HTMLFormElement>("#connect-form");
 const roomInput = selectElement<HTMLInputElement>("#room-id");
@@ -174,13 +174,9 @@ form.addEventListener("submit", async (event) => {
   setStatus("Attempting to connect…");
 
   try {
-    const response = await fetch(env.webServerUrl + '/check', {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        name,
-        roomId
-      }),
+    const response = await post('/check',{
+      name,
+      roomId
     });
 
     if (!response.ok) {
