@@ -1,7 +1,5 @@
 var socket = new XMLSocket();
 
-var seat = Number(_root.seat);
-
 var SHELL = new Object();
 var INTERFACE = new Object();
 var AIRTOWER = new Object();
@@ -155,8 +153,19 @@ _global.getCurrentEngine = getCurrentEngine;
 _global.getCurrentAirtower = getCurrentAirtower;
 
 socket.onData = onData;
-socket.connect("127.0.0.1",8080);
-socket.send(String(seat));
+
+socket.connect(_root.ip,_root.port);
+socket.send("IDENTIFY:swf");
+var isSpec = _root.spec == "1";
+var room = _root.room;
+if(isSpec)
+{
+   socket.send("SPECTATE:" + room);
+}
+else
+{
+   socket.send("JOIN:" + room + ":" + _root.session);
+}
 
 com.clubpenguin.util.Loader.setLocaleVersion(undefined);
 com.clubpenguin.util.Loader.setLocale(1);
