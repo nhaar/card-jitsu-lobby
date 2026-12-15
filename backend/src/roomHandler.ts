@@ -22,6 +22,14 @@ export type AddPlayerResult =
   | { ok: true; player: Player }
   | { ok: false; reason: CantJoinError };
 
+export type AddSpectatorResult =
+  | { 
+    ok: true;
+    /** whether the room's game has already started */
+    ready: boolean 
+  }
+  | { ok: false; reason: "ROOM_NOT_FOUND" };
+
 export type AttachSwfClientResult =
   | { ok: true }
   | { ok: false; reason: "ROOM_NOT_FOUND" | "SESSION_NOT_FOUND" | "GAME_NOT_STARTED" };
@@ -115,8 +123,29 @@ export class RoomHandler {
     return { ok: true, player };
   }
 
-  removePlayer(roomId: string, sessionId: string): void {
-    this.rooms.get(roomId)?.players.delete(sessionId);
+  removeClient(roomId: string, connection: Connection): void {
+    const room = this.rooms.get(roomId);
+    if (room) {
+      room.players.forEach((p, session) => {
+        if (p.socket === connection) {
+          room.players.delete(session);
+        }
+      });
+    }
+    this.rooms.get(roomId)?.spectators.delete(connection);
+  }
+
+  addSpectator(roomId: string, connection: Connection): AddSpectatorResult {
+    const room = this.rooms.get(roomId);
+    if (!room) return { ok: false, reason: "ROOM_NOT_FOUND" };
+
+    room.spectators.add(connection);
+    return { ok: true, ready: room.gameServer !== null };
+  }
+
+  getSpectators(roomId: string): Connection[] {
+    const room = this.rooms.get(roomId);
+    return room ? [...room.spectators] : [];
   }
 
   releaseReservation(roomId: string, reservationId: string): void {
@@ -124,23 +153,32 @@ export class RoomHandler {
   }
 
   private buildRoom(id: string): Room {
-    return { id, players: new Map(), reservations: new Map(), gameServer: null };
+    return { id, players: new Map(), reservations: new Map(), spectators: new Set(), gameServer: null };
   }
 
   /**
    * Seat the client to the respective seat in the game server
+   * 
+   * If the session given is null, then it attaches as a spectator
    */
-  attachSwfClient(roomId: string, sessionId: string, client: Client): AttachSwfClientResult {
+  attachSwfClient(roomId: string, sessionId: string | null, client: Client): AttachSwfClientResult {
     const room = this.rooms.get(roomId);
     if (!room) return { ok: false, reason: "ROOM_NOT_FOUND" };
 
-    const player = room.players.get(sessionId);
-    if (!player) return { ok: false, reason: "SESSION_NOT_FOUND" };
+    if (!room.gameServer) return { ok: false, reason: "GAME_NOT_STARTED" };
 
-    const seat = player.seat;
-    if (!room.gameServer || seat === undefined) return { ok: false, reason: "GAME_NOT_STARTED" };
+    if (sessionId !== null) {
+      const player = room.players.get(sessionId);
+      if (!player) return { ok: false, reason: "SESSION_NOT_FOUND" };
 
-    room.gameServer.attach(client, seat);
+      const seat = player.seat;
+      if (seat === undefined) return { ok: false, reason: "GAME_NOT_STARTED" };
+
+      room.gameServer.attach(client, seat);
+    } else {
+      room.gameServer.attachSpectator(client);
+    }
+
     this.swfGames.set(client, room.gameServer);
     return { ok: true };
   }

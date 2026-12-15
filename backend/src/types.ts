@@ -1,5 +1,5 @@
-import { GameServer } from "./game/gameServer.js";
-import { Connection } from "./net/connection.js";
+import type { Connection } from "./net/connection.js";
+import type { GameServer } from "./game/gameServer.js";
 
 export interface Player {
   sessionId: string;
@@ -16,5 +16,6 @@ export interface Room {
   players: Map<string, Player>;
   /** reservationId -> expiry timestamp (ms) */
   reservations: Map<string, number>;
+  spectators: Set<Connection>;
   gameServer: GameServer | null;
 }

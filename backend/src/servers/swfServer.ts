@@ -11,14 +11,27 @@ export interface Client {
 export type SwfMessageHandler = (client: Client, data: string) => void;
 
 /**
- * format of the first message a SWF sends after IDENTIFY:
- *     JOIN:<roomId>:<sessionId>
+ * format of the first message a SWF sends after IDENTIFY, either:
+ *     JOIN:<roomId>:<sessionId>    to play
+ *     SPECTATE:<roomId>            to watch the room's game
  */
 const JOIN_PATTERN = /^JOIN:([^:]+):([^:]+)$/;
+const SPECTATE_PATTERN = /^SPECTATE:([^:]+)$/;
 
-function parseJoin(data: string): { roomId: string; sessionId: string } | null {
-  const match = JOIN_PATTERN.exec(data.trim());
-  return match ? { roomId: match[1]!, sessionId: match[2]! } : null;
+type JoinRequest =
+  | { kind: "player"; roomId: string; sessionId: string }
+  | { kind: "spectator"; roomId: string };
+
+function parseJoinRequest(data: string): JoinRequest | null {
+  const text = data.trim();
+
+  const player = JOIN_PATTERN.exec(text);
+  if (player) return { kind: "player", roomId: player[1]!, sessionId: player[2]! };
+
+  const spectator = SPECTATE_PATTERN.exec(text);
+  if (spectator) return { kind: "spectator", roomId: spectator[1]! };
+
+  return null;
 }
 
 /**
@@ -48,20 +61,25 @@ export function createSwfServer(
         connection.close();
       };
 
-      // drop connections that identified but never join
+      // drop connections that identified but never join or spectate
       const joinTimeout = setTimeout(() => {
         if (!joined) reject("join timeout");
       }, JOIN_TIMEOUT_MS);
 
-      // the first message must join, it is handled here and never reaches `handler`
+      // the first message must join or spectate
       const join = (data: string): void => {
-        const info = parseJoin(data);
-        if (!info) {
-          reject("first message was not a valid join");
+        const request = parseJoinRequest(data);
+        if (!request) {
+          reject("first message was not a valid join or spectate request");
           return;
         }
 
-        const result = roomHandler.attachSwfClient(info.roomId, info.sessionId, client);
+        // a null session attaches the client as a spectator
+        const result = roomHandler.attachSwfClient(
+          request.roomId,
+          request.kind === "player" ? request.sessionId : null,
+          client,
+        );
 
         if (!result.ok) {
           reject(result.reason);

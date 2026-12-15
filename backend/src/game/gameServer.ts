@@ -35,6 +35,10 @@ export class GameServer {
     this.clients.set(seat, client);
   }
 
+  public attachSpectator(client: Client) {
+    this.spectators.add(client);
+  }
+
   public detach(client: Client) {
     const seat = this.seats.get(client);
     this.seats.delete(client);
