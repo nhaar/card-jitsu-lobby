@@ -1,4 +1,9 @@
 import { post, selectElement } from "./dom.js";
+import { lobbyMessages as text } from "./messages.js";
+import { applyTranslations } from "./i18n.js";
+
+document.documentElement.lang = text.lang;
+applyTranslations(text);
 
 const form = selectElement<HTMLFormElement>("#connect-form");
 const roomInput = selectElement<HTMLInputElement>("#room-id");
@@ -143,6 +148,19 @@ function setStatus(message: string, kind: "error" | "success" | "" = ""): void {
   statusEl.dataset.kind = kind;
 }
 
+function failureMessageForJoining(status: number): string {
+  switch (status) {
+    case 404:
+      return text.status.roomNotFound;
+    case 409:
+      return text.status.battleInProgress;
+    case 403:
+      return text.status.nameTaken;
+    default:
+      return text.status.serverError;
+  }
+}
+
 form.addEventListener("submit", async (event) => {
   event.preventDefault();
 
@@ -150,11 +168,11 @@ form.addEventListener("submit", async (event) => {
   const name = nameInput.value.trim();
 
   if (!roomId) {
-    setStatus("PICK A ROOM!", "error");
+    setStatus(text.status.pickRoom, "error");
     return;
   }
   if (!name || rankSelect.value === "" || colorSelect.value === "") {
-    setStatus("FINISH MAKING YOUR PENGUIN!", "error");
+    setStatus(text.status.finishPenguin, "error");
     return;
   }
 
@@ -162,25 +180,17 @@ form.addEventListener("submit", async (event) => {
   const color = Number(colorSelect.value);
 
   connectButton.disabled = true;
-  setStatus("VERIFYING BATTLE…");
+  setStatus(text.status.verifying);
 
   try {
-    const response = await post('/check',{
+    const response = await post('/check', {
       name,
       roomId
     });
 
     if (!response.ok) {
-      if (response.status === 404) {
-        throw new Error('ROOM DOESN\'T EXIST!');
-      }
-      if (response.status === 409) {
-        throw new Error('A BATTLE IS ALREADY IN PROGRESS!');
-      }
-      if (response.status === 403) {
-        throw new Error('A PENGUIN ALREADY HAS THAT NAME!');
-      }
-      throw new Error(`SOMETHING WENT WRONG WITH THE SERVER…`);
+      setStatus(failureMessageForJoining(response.status), "error");
+      return;
     }
 
     const target = new URL("room", window.location.href);
@@ -189,11 +199,10 @@ form.addEventListener("submit", async (event) => {
     target.searchParams.set("rank", String(rank));
     target.searchParams.set("color", String(color));
 
-    setStatus("INITIATING BATTLE…", "success");
+    setStatus(text.status.initiating, "success");
     window.location.assign(target);
-  } catch (error) {
-    const reason = error instanceof Error ? error.message : "Unknown error";
-    setStatus(`ERROR. Server is not working?`, "error");
+  } catch {
+    setStatus(text.status.unreachable, "error");
   } finally {
     connectButton.disabled = false;
   }

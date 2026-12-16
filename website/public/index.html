@@ -3,64 +3,65 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Card-Jitsu</title>
+  <title data-i18n="page.documentTitle"></title>
   <link rel="stylesheet" href="styles.css">
   <script type="module" src="main.js"></script>
 </head>
 <body>
+  <!-- text is loaded via javascript -->
   <main class="card">
-    <h1 id="title">BATTLE OTHER NINJAS</h1>
+    <h1 id="title" data-i18n="page.heading"></h1>
 
     <form id="connect-form" novalidate>
-      <h2 class="section-label">Make your Penguin</h2>
+      <h2 class="section-label" data-i18n="page.penguinSection"></h2>
 
       <div class="field">
-        <label for="player-name">Penguin Name</label>
+        <label for="player-name" data-i18n="page.penguinName"></label>
         <input id="player-name" name="name" type="text" autocomplete="off" required>
       </div>
 
       <div class="field">
-        <span class="label" id="rank-label">Ninja Status</span>
+        <span class="label" id="rank-label" data-i18n="page.rankLabel"></span>
         <div class="select">
           <div id="rank-trigger" class="select-trigger" role="combobox" tabindex="0"
                aria-labelledby="rank-label" aria-haspopup="listbox"
                aria-controls="rank-list" aria-expanded="false">
-            <span class="select-value is-placeholder">Select ninja status</span>
+            <span class="select-value is-placeholder" data-i18n="page.rankPlaceholder"></span>
           </div>
 
           <ul id="rank-list" class="select-list" role="listbox" aria-labelledby="rank-label" hidden>
             <li id="rank-none" role="option" data-value="0" aria-selected="false">
-              <img src="assets/ranks/none.svg" alt="" width="32" height="32"><span>No Belt</span>
+              <img src="assets/ranks/none.svg" alt="" width="32" height="32"><span data-i18n="ranks.none"></span>
             </li>
             <li id="rank-white" role="option" data-value="1" aria-selected="false">
-              <img src="assets/ranks/white.svg" alt="" width="32" height="32"><span>White Belt</span>
+              <img src="assets/ranks/white.svg" alt="" width="32" height="32"><span data-i18n="ranks.white"></span>
             </li>
             <li id="rank-yellow" role="option" data-value="2" aria-selected="false">
-              <img src="assets/ranks/yellow.svg" alt="" width="32" height="32"><span>Yellow Belt</span>
+              <img src="assets/ranks/yellow.svg" alt="" width="32" height="32"><span data-i18n="ranks.yellow"></span>
             </li>
             <li id="rank-orange" role="option" data-value="3" aria-selected="false">
-              <img src="assets/ranks/orange.svg" alt="" width="32" height="32"><span>Orange Belt</span>
+              <img src="assets/ranks/orange.svg" alt="" width="32" height="32"><span data-i18n="ranks.orange"></span>
             </li>
             <li id="rank-green" role="option" data-value="4" aria-selected="false">
-              <img src="assets/ranks/green.svg" alt="" width="32" height="32"><span>Green Belt</span>
+              <img src="assets/ranks/green.svg" alt="" width="32" height="32"><span data-i18n="ranks.green"></span>
             </li>
             <li id="rank-blue" role="option" data-value="5" aria-selected="false">
-              <img src="assets/ranks/blue.svg" alt="" width="32" height="32"><span>Blue Belt</span>
+              <img src="assets/ranks/blue.svg" alt="" width="32" height="32"><span data-i18n="ranks.blue"></span>
             </li>
             <li id="rank-red" role="option" data-value="6" aria-selected="false">
-              <img src="assets/ranks/red.svg" alt="" width="32" height="32"><span>Red Belt</span>
+              <img src="assets/ranks/red.svg" alt="" width="32" height="32"><span data-i18n="ranks.red"></span>
             </li>
             <li id="rank-purple" role="option" data-value="7" aria-selected="false">
-              <img src="assets/ranks/purple.svg" alt="" width="32" height="32"><span>Purple Belt</span>
+              <img src="assets/ranks/purple.svg" alt="" width="32" height="32"><span data-i18n="ranks.purple"></span>
             </li>
             <li id="rank-brown" role="option" data-value="8" aria-selected="false">
-              <img src="assets/ranks/brown.svg" alt="" width="32" height="32"><span>Brown Belt</span>
+              <img src="assets/ranks/brown.svg" alt="" width="32" height="32"><span data-i18n="ranks.brown"></span>
             </li>
             <li id="rank-black" role="option" data-value="9" aria-selected="false">
-              <img src="assets/ranks/black.svg" alt="" width="32" height="32"><span>Black Belt</span>
+              <img src="assets/ranks/black.svg" alt="" width="32" height="32"><span data-i18n="ranks.black"></span>
             </li>
             <li id="rank-ninja" role="option" data-value="10" aria-selected="false">
-              <img src="assets/ranks/ninja.svg" alt="" width="32" height="32"><span>Ninja</span>
+              <img src="assets/ranks/ninja.svg" alt="" width="32" height="32"><span data-i18n="ranks.ninja"></span>
             </li>
           </ul>
           <input type="hidden" id="rank-value" name="rank" value="">
@@ -68,62 +69,62 @@
       </div>
 
       <div class="field">
-        <span class="label" id="color-label">Penguin Color</span>
+        <span class="label" id="color-label" data-i18n="page.colorLabel"></span>
         <div class="select">
           <div id="color-trigger" class="select-trigger" role="combobox" tabindex="0"
                aria-labelledby="color-label" aria-haspopup="listbox"
                aria-controls="color-list" aria-expanded="false">
-            <span class="select-value is-placeholder">Select a color</span>
+            <span class="select-value is-placeholder" data-i18n="page.colorPlaceholder"></span>
           </div>
 
           <ul id="color-list" class="select-list" role="listbox" aria-labelledby="color-label" hidden>
             <li id="color-blue" role="option" data-value="1" aria-selected="false">
-              <img src="assets/colors/blue.svg" alt="" width="32" height="32"><span>Blue</span>
+              <img src="assets/colors/blue.svg" alt="" width="32" height="32"><span data-i18n="colors.blue"></span>
             </li>
             <li id="color-green" role="option" data-value="2" aria-selected="false">
-              <img src="assets/colors/green.svg" alt="" width="32" height="32"><span>Green</span>
+              <img src="assets/colors/green.svg" alt="" width="32" height="32"><span data-i18n="colors.green"></span>
             </li>
             <li id="color-pink" role="option" data-value="3" aria-selected="false">
-              <img src="assets/colors/pink.svg" alt="" width="32" height="32"><span>Pink</span>
+              <img src="assets/colors/pink.svg" alt="" width="32" height="32"><span data-i18n="colors.pink"></span>
             </li>
             <li id="color-black" role="option" data-value="4" aria-selected="false">
-              <img src="assets/colors/black.svg" alt="" width="32" height="32"><span>Black</span>
+              <img src="assets/colors/black.svg" alt="" width="32" height="32"><span data-i18n="colors.black"></span>
             </li>
             <li id="color-yellow" role="option" data-value="7" aria-selected="false">
-              <img src="assets/colors/yellow.svg" alt="" width="32" height="32"><span>Yellow</span>
+              <img src="assets/colors/yellow.svg" alt="" width="32" height="32"><span data-i18n="colors.yellow"></span>
             </li>
             <li id="color-darkpurple" role="option" data-value="8" aria-selected="false">
-              <img src="assets/colors/darkpurple.svg" alt="" width="32" height="32"><span>Dark Purple</span>
+              <img src="assets/colors/darkpurple.svg" alt="" width="32" height="32"><span data-i18n="colors.darkpurple"></span>
             </li>
             <li id="color-brown" role="option" data-value="9" aria-selected="false">
-              <img src="assets/colors/brown.svg" alt="" width="32" height="32"><span>Brown</span>
+              <img src="assets/colors/brown.svg" alt="" width="32" height="32"><span data-i18n="colors.brown"></span>
             </li>
             <li id="color-peach" role="option" data-value="10" aria-selected="false">
-              <img src="assets/colors/peach.svg" alt="" width="32" height="32"><span>Peach</span>
+              <img src="assets/colors/peach.svg" alt="" width="32" height="32"><span data-i18n="colors.peach"></span>
             </li>
             <li id="color-red" role="option" data-value="5" aria-selected="false">
-              <img src="assets/colors/red.svg" alt="" width="32" height="32"><span>Red</span>
+              <img src="assets/colors/red.svg" alt="" width="32" height="32"><span data-i18n="colors.red"></span>
             </li>
             <li id="color-orange" role="option" data-value="6" aria-selected="false">
-              <img src="assets/colors/orange.svg" alt="" width="32" height="32"><span>Orange</span>
+              <img src="assets/colors/orange.svg" alt="" width="32" height="32"><span data-i18n="colors.orange"></span>
             </li>
             <li id="color-darkgreen" role="option" data-value="11" aria-selected="false">
-              <img src="assets/colors/darkgreen.svg" alt="" width="32" height="32"><span>Dark Green</span>
+              <img src="assets/colors/darkgreen.svg" alt="" width="32" height="32"><span data-i18n="colors.darkgreen"></span>
             </li>
             <li id="color-lightblue" role="option" data-value="12" aria-selected="false">
-              <img src="assets/colors/lightblue.svg" alt="" width="32" height="32"><span>Light Blue</span>
+              <img src="assets/colors/lightblue.svg" alt="" width="32" height="32"><span data-i18n="colors.lightblue"></span>
             </li>
             <li id="color-limegreen" role="option" data-value="13" aria-selected="false">
-              <img src="assets/colors/limegreen.svg" alt="" width="32" height="32"><span>Lime Green</span>
+              <img src="assets/colors/limegreen.svg" alt="" width="32" height="32"><span data-i18n="colors.limegreen"></span>
             </li>
             <li id="color-aqua" role="option" data-value="15" aria-selected="false">
-              <img src="assets/colors/aqua.svg" alt="" width="32" height="32"><span>Aqua</span>
+              <img src="assets/colors/aqua.svg" alt="" width="32" height="32"><span data-i18n="colors.aqua"></span>
             </li>
             <li id="color-white" role="option" data-value="16" aria-selected="false">
-              <img src="assets/colors/white.svg" alt="" width="32" height="32"><span>Arctic White</span>
+              <img src="assets/colors/white.svg" alt="" width="32" height="32"><span data-i18n="colors.white"></span>
             </li>
             <li id="color-grey" role="option" data-value="14" aria-selected="false">
-              <img src="assets/colors/grey.svg" alt="" width="32" height="32"><span>Sensei Grey</span>
+              <img src="assets/colors/grey.svg" alt="" width="32" height="32"><span data-i18n="colors.grey"></span>
             </li>
           </ul>
           <input type="hidden" id="color-value" name="color" value="">
@@ -132,19 +133,18 @@
 
       <hr class="divider">
 
-    <div class="field">
-      <div class="label-row">
-        <label for="room-id">Room ID</label>
-        <span class="help" tabindex="0" aria-label="What is a room ID?" aria-describedby="room-help">?
-          <span id="room-help" class="help-tip" role="tooltip">
-            The ID is a "password" to enter a match. Only the admins can create rooms, ask them if you need to know the name.
+      <div class="field">
+        <div class="label-row">
+          <label for="room-id" data-i18n="page.roomId"></label>
+          <span class="help" tabindex="0" data-i18n-attr="aria-label:page.roomHelpLabel"
+                aria-describedby="room-help">?
+            <span id="room-help" class="help-tip" role="tooltip" data-i18n="page.roomHelp"></span>
           </span>
-        </span>
+        </div>
+        <input id="room-id" name="roomId" type="text" autocomplete="off" required>
       </div>
-      <input id="room-id" name="roomId" type="text" autocomplete="off" required>
-    </div>
 
-      <button id="connect-button" type="submit">JOIN</button>
+      <button id="connect-button" type="submit" data-i18n="page.joinButton"></button>
       <p id="status" role="status" aria-live="polite"></p>
     </form>
   </main>
