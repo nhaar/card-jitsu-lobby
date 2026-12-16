@@ -55,9 +55,22 @@ type BootstrapParams = {
   session: string;
 });
 
+/**
+ * State reflects what the room shows
+ * - waiting: no game
+ * - playing: only the game
+ * - over:    game and info
+ */
+type RoomState = "waiting" | "playing" | "over";
+
+const roomEl = selectElement<HTMLElement>(".room");
 const metaEl = selectElement<HTMLParagraphElement>("#room-meta");
 const statusEl = selectElement<HTMLParagraphElement>("#status");
 const stage = selectElement<HTMLDivElement>("#stage");
+
+function setState(state: RoomState): void {
+  roomEl.dataset.state = state;
+}
 
 function setStatus(message: string, kind: "error" | "success" | "" = ""): void {
   statusEl.textContent = message;
@@ -108,6 +121,7 @@ function startGame(parameters: BootstrapParams): void {
   setStatus("Loading game…");
   const player = ruffle.createPlayer();
   stage.replaceChildren(player);
+  setState("playing");
   player
     .load({
       url: GAME_SWF,
@@ -117,7 +131,10 @@ function startGame(parameters: BootstrapParams): void {
       ],
     })
     .then(() => setStatus(""))
-    .catch(() => setStatus("Could not load the game file.", "error"));
+    .catch(() => {
+      setStatus("Could not load the game file.", "error");
+      setState("over");
+    });
 }
 
 function run(): void {
@@ -157,6 +174,7 @@ function run(): void {
 
     if (reason === "FINISHED") {
       setStatus("The game is finished.", "success");
+      setState("over");
       return;
     }
 
@@ -166,6 +184,7 @@ function run(): void {
         : "The other player quit, so the game was canceled.";
     socket.close();
     setStatus(text, "error");
+    setState("over");
     window.alert(text);
     window.location.assign("index.html");
   }
@@ -247,6 +266,7 @@ function run(): void {
   socket.addEventListener("error", () => {
     failed = true;
     setStatus("Could not reach the server.", "error");
+    if (gameStarted) setState("over");
   });
 
   socket.addEventListener("close", () => {
@@ -257,6 +277,7 @@ function run(): void {
         : "The server closed the connection before the game started.",
       "error",
     );
+    if (gameStarted) setState("over");
   });
 
   window.addEventListener("pagehide", () => socket.close());
