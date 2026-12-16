@@ -254,6 +254,64 @@ button:focus-visible {
   outline-offset: 6px;
 }
 
+/* label with a small "?" help icon */
+.label-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.35rem;
+}
+.label-row label { margin-bottom: 0; }
+
+.help {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.3rem;
+  height: 1.3rem;
+  border: 2px solid #1d3362;
+  border-radius: 50%;
+  background: #bfdeed;
+  color: #315296;
+  font-size: 0.8rem;
+  font-weight: 700;
+  line-height: 1;
+  cursor: help;
+  user-select: none;
+}
+
+.help:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+/* tooltip, positioned above the label row and as wide as the field */
+.help-tip {
+  position: absolute;
+  z-index: 20;
+  left: 0;
+  right: 0;
+  bottom: calc(100% + 0.5rem);
+  padding: 0.6rem 0.75rem;
+  border-radius: 8px;
+  background: var(--muted);
+  color: #fff;
+  font-size: 0.85rem;
+  font-weight: 500;
+  line-height: 1.35;
+  box-shadow: 0 6px 18px rgb(0 0 0 / 0.3);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.help:hover .help-tip,
+.help:focus .help-tip {
+  opacity: 1;
+  visibility: visible;
+}
+
 #status {
   min-height: 1.4em;
   margin: 0.75rem 0 0;

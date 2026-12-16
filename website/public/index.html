@@ -132,10 +132,17 @@
 
       <hr class="divider">
 
-      <div class="field">
+    <div class="field">
+      <div class="label-row">
         <label for="room-id">Room ID</label>
-        <input id="room-id" name="roomId" type="text" autocomplete="off" required>
+        <span class="help" tabindex="0" aria-label="What is a room ID?" aria-describedby="room-help">?
+          <span id="room-help" class="help-tip" role="tooltip">
+            The ID is a "password" to enter a match. Only the admins can create rooms, ask them if you need to know the name.
+          </span>
+        </span>
       </div>
+      <input id="room-id" name="roomId" type="text" autocomplete="off" required>
+    </div>
 
       <button id="connect-button" type="submit">Connect</button>
       <p id="status" role="status" aria-live="polite"></p>
