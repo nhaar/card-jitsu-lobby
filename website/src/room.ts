@@ -55,7 +55,6 @@ type BootstrapParams = {
   session: string;
 });
 
-const titleEl = selectElement<HTMLHeadingElement>("#room-title");
 const metaEl = selectElement<HTMLParagraphElement>("#room-meta");
 const statusEl = selectElement<HTMLParagraphElement>("#status");
 const stage = selectElement<HTMLDivElement>("#stage");
@@ -141,8 +140,7 @@ function run(): void {
     return;
   }
 
-  titleEl.textContent = `Room ${room}`;
-  metaEl.textContent = spectating ? "Spectating" : `Playing as ${name}, rank ${rank}`;
+  metaEl.textContent = spectating ? "Spectating" : `PENGUIN: ${name}`;
 
   const ip = env.serverIp;
   const port = String(env.serverPort);
