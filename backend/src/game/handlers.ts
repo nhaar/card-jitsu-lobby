@@ -92,6 +92,10 @@ function handlePick(ctx: Context, sessionId: number) {
 }
 
 function handleMove(ctx: Context, ...args: Array<string | number>) {
+    // IGNORE ALL SPECTATORS
+    if (ctx.seat === -1) {
+        return;
+    }
     const action = args[0];
     switch (action) {
         case 'deal':
