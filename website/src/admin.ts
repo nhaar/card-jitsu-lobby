@@ -1,4 +1,9 @@
 import { post, selectElement } from "./dom.js";
+import { adminMessages as text } from "./messages.js";
+import { applyTranslations } from "./i18n.js";
+
+document.documentElement.lang = text.lang;
+applyTranslations(text);
 
 interface RoomInfo {
   name: string;
@@ -22,15 +27,11 @@ function setStatus(el: HTMLElement, message: string, kind: "error" | "success" |
   el.dataset.kind = kind;
 }
 
-function plural(count: number, word: string): string {
-  return `${count} ${word}${count === 1 ? "" : "s"}`;
-}
-
 /** Get the password or warn the user */
 function requirePassword(statusEl: HTMLElement): string | null {
   const password = passwordInput.value;
   if (!password) {
-    setStatus(statusEl, "TYPE THE PASSWORD!", "error");
+    setStatus(statusEl, text.status.typePassword, "error");
     passwordInput.focus();
     return null;
   }
@@ -38,7 +39,7 @@ function requirePassword(statusEl: HTMLElement): string | null {
 }
 
 function errorText(error: unknown): string {
-  return error instanceof Error ? error.message : "Unknown error";
+  return error instanceof Error ? error.message : text.errors.unknown;
 }
 
 // expected shape of /info: { rooms: [{ name, players, inProgress, spectators }] }
@@ -70,10 +71,10 @@ function spectateUrl(roomName: string): string {
 }
 
 /** Get "badge" element for room (small quality indicator eg "X players") */
-function badge(text: string, extraClass = ""): HTMLSpanElement {
+function badge(label: string, extraClass = ""): HTMLSpanElement {
   const el = document.createElement("span");
   el.className = `badge ${extraClass}`.trim();
-  el.textContent = text;
+  el.textContent = label;
   return el;
 }
 
@@ -90,9 +91,11 @@ function buildRow(room: RoomInfo): HTMLLIElement {
   const meta = document.createElement("div");
   meta.className = "room-meta";
   meta.append(
-    badge(plural(room.players, "player")),
-    room.inProgress ? badge("In progress", "badge-live") : badge("Not started"),
-    badge(plural(room.spectators, "spectator")),
+    badge(text.room.players(room.players)),
+    room.inProgress
+      ? badge(text.room.inProgress, "badge-live")
+      : badge(text.room.notStarted),
+    badge(text.room.spectators(room.spectators)),
   );
   info.append(name, meta);
 
@@ -104,14 +107,14 @@ function buildRow(room: RoomInfo): HTMLLIElement {
   spectate.href = spectateUrl(room.name);
   spectate.target = "_blank";
   spectate.rel = "noopener noreferrer";
-  spectate.textContent = "Spectate";
-  spectate.setAttribute("aria-label", `Spectate ${room.name}`);
+  spectate.textContent = text.room.spectate;
+  spectate.setAttribute("aria-label", text.room.spectateLabel(room.name));
 
   const remove = document.createElement("button");
   remove.type = "button";
   remove.className = "btn btn-danger";
-  remove.textContent = "Remove";
-  remove.setAttribute("aria-label", `Remove ${room.name}`);
+  remove.textContent = text.room.remove;
+  remove.setAttribute("aria-label", text.room.removeLabel(room.name));
   remove.addEventListener("click", () => void removeRoom(room.name, remove));
 
   actions.append(spectate, remove);
@@ -124,32 +127,32 @@ async function refreshRooms(): Promise<void> {
   if (password === null) return;
 
   refreshButton.disabled = true;
-  setStatus(listStatus, "LOADING…");
+  setStatus(listStatus, text.status.loading);
 
   try {
     const response = await post("/info", { secret: password });
     if (response.status === 403) {
       roomList.replaceChildren();
-      setStatus(listStatus, "Incorrect password.", "error");
+      setStatus(listStatus, text.status.wrongPassword, "error");
       return;
     }
     if (!response.ok) {
-      throw new Error(`Server responded with ${response.status}`);
+      throw new Error(text.errors.serverResponded(response.status));
     }
 
     const rooms = parseRooms(await response.json());
-    if (!rooms) throw new Error("Unexpected response from the server");
+    if (!rooms) throw new Error(text.errors.unexpectedResponse);
 
     roomList.replaceChildren(...rooms.map(buildRow));
     const time = new Date().toLocaleTimeString();
     setStatus(
       listStatus,
       rooms.length === 0
-        ? `NOTHING TO SEE HERE (updated ${time}).`
-        : `${plural(rooms.length, "room")}, updated ${time}.`,
+        ? text.status.nothingHere(time)
+        : text.status.roomsUpdated(rooms.length, time),
     );
-  } catch (error) {
-    setStatus(listStatus, `ERROR! SERVER IS DOWN?`, "error");
+  } catch {
+    setStatus(listStatus, text.status.serverDown, "error");
   } finally {
     refreshButton.disabled = false;
   }
@@ -158,27 +161,27 @@ async function refreshRooms(): Promise<void> {
 async function removeRoom(name: string, button: HTMLButtonElement): Promise<void> {
   const password = requirePassword(listStatus);
   if (password === null) return;
-  if (!window.confirm(`REMOVE "${name}"?`)) return;
+  if (!window.confirm(text.status.confirmRemove(name))) return;
 
   button.disabled = true;
-  setStatus(listStatus, `REMOVING "${name}"…`);
+  setStatus(listStatus, text.status.removing(name));
 
   try {
     const response = await post("/delete", { secret: password, name });
     if (response.status === 403) {
-      setStatus(listStatus, "WRONG PASSWORD!", "error");
+      setStatus(listStatus, text.status.wrongPassword, "error");
       return;
     }
     if (response.status === 404) {
-      setStatus(listStatus, `"${name}" IS LONG GONE!`, "error");
+      setStatus(listStatus, text.status.alreadyGone(name), "error");
     } else if (response.ok) {
-      setStatus(listStatus, `"${name}" HAS BEEN ERASED!`, "success");
+      setStatus(listStatus, text.status.erased(name), "success");
     } else {
-      throw new Error(`Server responded with ${response.status}`);
+      throw new Error(text.errors.serverResponded(response.status));
     }
     await refreshRooms();
   } catch (error) {
-    setStatus(listStatus, `Could not remove the room. ${errorText(error)}`, "error");
+    setStatus(listStatus, text.status.removeFailed(errorText(error)), "error");
   } finally {
     button.disabled = false;
   }
@@ -187,7 +190,7 @@ async function removeRoom(name: string, button: HTMLButtonElement): Promise<void
 async function createRoom(): Promise<void> {
   const name = roomNameInput.value.trim();
   if (!name) {
-    setStatus(createStatus, "ENTER A ROOM NAME!", "error");
+    setStatus(createStatus, text.status.enterRoomName, "error");
     roomNameInput.focus();
     return;
   }
@@ -195,27 +198,27 @@ async function createRoom(): Promise<void> {
   if (password === null) return;
 
   createButton.disabled = true;
-  setStatus(createStatus, "Creating…");
+  setStatus(createStatus, text.status.creating);
 
   try {
     const response = await post("/create", { secret: password, name });
     switch (response.status) {
       case 200:
-        setStatus(createStatus, `"${name}" CREATED!`, "success");
+        setStatus(createStatus, text.status.created(name), "success");
         roomNameInput.value = "";
         await refreshRooms();
         break;
       case 409:
-        setStatus(createStatus, `"${name}" ALREADY EXISTS!`, "error");
+        setStatus(createStatus, text.status.alreadyExists(name), "error");
         break;
       case 403:
-        setStatus(createStatus, "WRONG PASSWORD!", "error");
+        setStatus(createStatus, text.status.wrongPassword, "error");
         break;
       default:
-        setStatus(createStatus, 'ERROR! SERVER IS DOWN?', "error");
+        setStatus(createStatus, text.status.serverDown, "error");
     }
-  } catch (error) {
-    setStatus(createStatus, 'ERROR! SERVER IS DOWN?', "error");
+  } catch {
+    setStatus(createStatus, text.status.serverDown, "error");
   } finally {
     createButton.disabled = false;
   }

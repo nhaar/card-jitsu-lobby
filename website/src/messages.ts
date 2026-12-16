@@ -122,3 +122,125 @@ const english: LobbyMessages = {
 };
 
 export const lobbyMessages: LobbyMessages = english;
+
+// entries depending on time and number are functions
+export interface AdminMessages {
+  readonly lang: string;
+
+  readonly page: {
+    readonly documentTitle: string;
+    readonly heading: string;
+    readonly passwordLabel: string;
+    readonly createHeading: string;
+    readonly roomNameLabel: string;
+    readonly createButton: string;
+    readonly roomsHeading: string;
+    readonly refreshButton: string;
+    /** Shown in the rooms area before anything has been loaded */
+    readonly roomsPlaceholder: string;
+  };
+
+  /** Text on each room row of the list */
+  readonly room: {
+    readonly players: (count: number) => string;
+    readonly spectators: (count: number) => string;
+    readonly inProgress: string;
+    readonly notStarted: string;
+    readonly spectate: string;
+    readonly remove: string;
+    /** Accessible names of the row buttons */
+    readonly spectateLabel: (name: string) => string;
+    readonly removeLabel: (name: string) => string;
+  };
+
+  /** Status lines under the forms and the list */
+  readonly status: {
+    readonly typePassword: string;
+    readonly serverDown: string;
+    readonly wrongPassword: string;
+
+    /* rooms list */
+    readonly loading: string;
+    readonly nothingHere: (time: string) => string;
+    readonly roomsUpdated: (count: number, time: string) => string;
+
+    /* removing a room */
+    readonly confirmRemove: (name: string) => string;
+    readonly removing: (name: string) => string;
+    readonly alreadyGone: (name: string) => string;
+    readonly erased: (name: string) => string;
+    readonly removeFailed: (reason: string) => string;
+
+    /* creating a room */
+    readonly enterRoomName: string;
+    readonly creating: string;
+    readonly created: (name: string) => string;
+    readonly alreadyExists: (name: string) => string;
+  };
+
+  /** Reasons that can be appended to a failure message */
+  readonly errors: {
+    readonly serverResponded: (status: number) => string;
+    readonly unexpectedResponse: string;
+    readonly unknown: string;
+  };
+}
+
+const plural = (count: number, word: string): string =>
+  `${count} ${word}${count === 1 ? "" : "s"}`;
+
+const adminEnglish: AdminMessages = {
+  lang: "en",
+
+  page: {
+    documentTitle: "Admin",
+    heading: "Admin",
+    passwordLabel: "Admin password",
+    createHeading: "Create room",
+    roomNameLabel: "Room name",
+    createButton: "Create",
+    roomsHeading: "Rooms",
+    refreshButton: "Refresh",
+    roomsPlaceholder: "ROOMS WILL SHOW UP HERE",
+  },
+
+  room: {
+    players: (count) => plural(count, "player"),
+    spectators: (count) => plural(count, "spectator"),
+    inProgress: "In progress",
+    notStarted: "Not started",
+    spectate: "Spectate",
+    remove: "Remove",
+    spectateLabel: (name) => `Spectate ${name}`,
+    removeLabel: (name) => `Remove ${name}`,
+  },
+
+  status: {
+    typePassword: "TYPE THE PASSWORD!",
+    serverDown: "ERROR! SERVER IS DOWN?",
+    wrongPassword: "WRONG PASSWORD!",
+
+    loading: "LOADING…",
+    nothingHere: (time) => `NOTHING TO SEE HERE (updated ${time}).`,
+    roomsUpdated: (count, time) => `${plural(count, "room")}, updated ${time}.`,
+
+    confirmRemove: (name) => `REMOVE "${name}"?`,
+    removing: (name) => `REMOVING "${name}"…`,
+    alreadyGone: (name) => `"${name}" IS LONG GONE!`,
+    erased: (name) => `"${name}" HAS BEEN ERASED!`,
+    removeFailed: (reason) => `Could not remove the room. ${reason}`,
+
+    enterRoomName: "ENTER A ROOM NAME!",
+    creating: "Creating…",
+    created: (name) => `"${name}" CREATED!`,
+    alreadyExists: (name) => `"${name}" ALREADY EXISTS!`,
+  },
+
+  errors: {
+    serverResponded: (status) => `Server responded with ${status}`,
+    unexpectedResponse: "Unexpected response from the server",
+    unknown: "Unknown error",
+  },
+};
+
+export const adminMessages: AdminMessages = adminEnglish;
