@@ -94,3 +94,39 @@
   overflow: hidden;
   box-shadow: 0 0 0 1px var(--line);
 }
+
+/* ---- waiting state: larger, white text ---- */
+.room[data-state="waiting"] {
+  max-width: 40rem;
+}
+
+.room[data-state="waiting"] .room-header {
+  gap: 1.1rem;
+  margin-bottom: 1.5rem;
+}
+
+.room[data-state="waiting"] .back {
+  padding: 0.7rem 2rem;
+  border-radius: 12px;
+  font-size: 1.5rem;
+}
+
+.room[data-state="waiting"] .room-info p {
+  font-size: 1.8rem;
+  color: #fff;
+}
+
+.room[data-state="waiting"] #status {
+  margin: 0;
+  font-size: 1.5rem;
+}
+
+/* white unless it is an error or success message, which keep their colors */
+.room[data-state="waiting"] #status:not([data-kind="error"]):not([data-kind="success"]) {
+  color: #fff;
+}
+
+/* over state: no player name */
+.room[data-state="over"] .room-info {
+  display: none;
+}
