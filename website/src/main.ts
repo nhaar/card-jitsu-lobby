@@ -149,20 +149,12 @@ form.addEventListener("submit", async (event) => {
   const roomId = roomInput.value.trim();
   const name = nameInput.value.trim();
 
-  if (!roomId || !name) {
-    setStatus("Enter a room ID and a name.", "error");
+  if (!roomId) {
+    setStatus("PICK A ROOM!", "error");
     return;
   }
-  if (rankSelect.value === "") {
-    rankSelect.markInvalid();
-    setStatus("Pick a rank.", "error");
-    rankSelect.focus();
-    return;
-  }
-  if (colorSelect.value === "") {
-    colorSelect.markInvalid();
-    setStatus("Pick a color.", "error");
-    colorSelect.focus();
+  if (!name || rankSelect.value === "" || colorSelect.value === "") {
+    setStatus("FINISH MAKING YOUR PENGUIN!", "error");
     return;
   }
 
@@ -170,7 +162,7 @@ form.addEventListener("submit", async (event) => {
   const color = Number(colorSelect.value);
 
   connectButton.disabled = true;
-  setStatus("Attempting to connect…");
+  setStatus("VERIFYING BATTLE…");
 
   try {
     const response = await post('/check',{
@@ -180,15 +172,15 @@ form.addEventListener("submit", async (event) => {
 
     if (!response.ok) {
       if (response.status === 404) {
-        throw new Error('Room doesn\'t exist');
+        throw new Error('ROOM DOESN\'T EXIST!');
       }
       if (response.status === 409) {
-        throw new Error('Room full');
+        throw new Error('A BATTLE IS ALREADY IN PROGRESS!');
       }
       if (response.status === 403) {
-        throw new Error('Name is already taken');
+        throw new Error('A PENGUIN ALREADY HAS THAT NAME!');
       }
-      throw new Error(`Server responded with ${response.status}`);
+      throw new Error(`SOMETHING WENT WRONG WITH THE SERVER…`);
     }
 
     const target = new URL("room", window.location.href);
@@ -197,11 +189,11 @@ form.addEventListener("submit", async (event) => {
     target.searchParams.set("rank", String(rank));
     target.searchParams.set("color", String(color));
 
-    setStatus("All good. Joining the room…", "success");
+    setStatus("INITIATING BATTLE…", "success");
     window.location.assign(target);
   } catch (error) {
     const reason = error instanceof Error ? error.message : "Unknown error";
-    setStatus(`Could not connect. ${reason}`, "error");
+    setStatus(`ERROR. Server is not working?`, "error");
   } finally {
     connectButton.disabled = false;
   }
