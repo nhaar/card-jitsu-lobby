@@ -30,7 +30,7 @@ function plural(count: number, word: string): string {
 function requirePassword(statusEl: HTMLElement): string | null {
   const password = passwordInput.value;
   if (!password) {
-    setStatus(statusEl, "Enter the admin password first.", "error");
+    setStatus(statusEl, "TYPE THE PASSWORD!", "error");
     passwordInput.focus();
     return null;
   }
@@ -124,7 +124,7 @@ async function refreshRooms(): Promise<void> {
   if (password === null) return;
 
   refreshButton.disabled = true;
-  setStatus(listStatus, "Loading…");
+  setStatus(listStatus, "LOADING…");
 
   try {
     const response = await post("/info", { secret: password });
@@ -145,11 +145,11 @@ async function refreshRooms(): Promise<void> {
     setStatus(
       listStatus,
       rooms.length === 0
-        ? `No rooms yet (updated ${time}).`
+        ? `NOTHING TO SEE HERE (updated ${time}).`
         : `${plural(rooms.length, "room")}, updated ${time}.`,
     );
   } catch (error) {
-    setStatus(listStatus, `Could not load the rooms. ${errorText(error)}`, "error");
+    setStatus(listStatus, `ERROR! SERVER IS DOWN?`, "error");
   } finally {
     refreshButton.disabled = false;
   }
@@ -158,21 +158,21 @@ async function refreshRooms(): Promise<void> {
 async function removeRoom(name: string, button: HTMLButtonElement): Promise<void> {
   const password = requirePassword(listStatus);
   if (password === null) return;
-  if (!window.confirm(`Remove the room "${name}"?`)) return;
+  if (!window.confirm(`REMOVE "${name}"?`)) return;
 
   button.disabled = true;
-  setStatus(listStatus, `Removing "${name}"…`);
+  setStatus(listStatus, `REMOVING "${name}"…`);
 
   try {
     const response = await post("/delete", { secret: password, name });
     if (response.status === 403) {
-      setStatus(listStatus, "Incorrect password.", "error");
+      setStatus(listStatus, "WRONG PASSWORD!", "error");
       return;
     }
     if (response.status === 404) {
-      setStatus(listStatus, `The room "${name}" no longer exists.`, "error");
+      setStatus(listStatus, `"${name}" IS LONG GONE!`, "error");
     } else if (response.ok) {
-      setStatus(listStatus, `Room "${name}" removed.`, "success");
+      setStatus(listStatus, `"${name}" HAS BEEN ERASED!`, "success");
     } else {
       throw new Error(`Server responded with ${response.status}`);
     }
@@ -187,7 +187,7 @@ async function removeRoom(name: string, button: HTMLButtonElement): Promise<void
 async function createRoom(): Promise<void> {
   const name = roomNameInput.value.trim();
   if (!name) {
-    setStatus(createStatus, "Enter a room name.", "error");
+    setStatus(createStatus, "ENTER A ROOM NAME!", "error");
     roomNameInput.focus();
     return;
   }
@@ -201,21 +201,21 @@ async function createRoom(): Promise<void> {
     const response = await post("/create", { secret: password, name });
     switch (response.status) {
       case 200:
-        setStatus(createStatus, `Room "${name}" created.`, "success");
+        setStatus(createStatus, `"${name}" CREATED!`, "success");
         roomNameInput.value = "";
         await refreshRooms();
         break;
       case 409:
-        setStatus(createStatus, `A room named "${name}" already exists.`, "error");
+        setStatus(createStatus, `"${name}" ALREADY EXISTS!`, "error");
         break;
       case 403:
-        setStatus(createStatus, "Incorrect password.", "error");
+        setStatus(createStatus, "WRONG PASSWORD!", "error");
         break;
       default:
-        setStatus(createStatus, `Unexpected response from the server (${response.status}).`, "error");
+        setStatus(createStatus, 'ERROR! SERVER IS DOWN?', "error");
     }
   } catch (error) {
-    setStatus(createStatus, `Could not reach the server. ${errorText(error)}`, "error");
+    setStatus(createStatus, 'ERROR! SERVER IS DOWN?', "error");
   } finally {
     createButton.disabled = false;
   }
