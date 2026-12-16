@@ -5,15 +5,12 @@
 export interface Env {
   /** Full URL to the server that listens to the POST requests */
   readonly webServerUrl: string;
-  /** IP to the server that handles the WebSockets */
-  readonly serverIp: string;
-  /** Port of the server that handles the WebSockets */
-  readonly serverPort: number;
+  /** Full URL to the websocket server */
+  readonly webSocketUrl: string;
 
 }
 
 export const env: Env = {
   webServerUrl: 'http://localhost:4000',
-  serverIp: '127.0.0.1',
-  serverPort: 8080
+  webSocketUrl: 'ws://localhost:8080'
 };

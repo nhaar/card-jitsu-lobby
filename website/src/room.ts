@@ -127,7 +127,7 @@ function startGame(parameters: BootstrapParams): void {
       url: GAME_SWF,
       parameters,
       socketProxy: [
-        { host: env.serverIp, port: env.serverPort, proxyUrl: `ws://${env.serverIp}:${env.serverPort}/` }
+        { host: '127.0.0.1', port: 8080, proxyUrl: env.webSocketUrl }
       ],
     })
     .then(() => setStatus(""))
@@ -159,8 +159,10 @@ function run(): void {
 
   metaEl.textContent = spectating ? "Spectating" : `PENGUIN: ${name}`;
 
-  const ip = env.serverIp;
-  const port = String(env.serverPort);
+  // This data is referent to the SWF: Ruffle will proxy this connection
+  const ip = '127.0.0.1';
+  const port = '8080';
+
   let gameStarted = false;
   let failed = false;
   let ended = false;
@@ -197,7 +199,7 @@ function run(): void {
     startGame(gameParams);
   }
 
-  const url = new URL(`ws://${env.serverIp}:${env.serverPort}/`);
+  const url = new URL(env.webSocketUrl);
   const socket = new WebSocket(url);
 
   setStatus("Connecting to the server…");
