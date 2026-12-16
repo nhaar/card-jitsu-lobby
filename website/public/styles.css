@@ -23,6 +23,15 @@
     font-display: swap;
 }
 
+@font-face {
+    font-family: 'Candombe';
+    src: url('fonts/Candombe.woff2') format('woff2'),
+        url('fonts/Candombe.woff') format('woff');
+    font-weight: 500;
+    font-style: normal;
+    font-display: swap;
+}
+
 * { box-sizing: border-box; }
 
 body {
@@ -39,6 +48,14 @@ body {
 
 #title {
   text-align: center;
+  font-family: 'Candombe';
+  font-size: 2.25rem;
+  text-shadow:
+    -2px -2px 0 #000,  2px -2px 0 #000,
+    -2px  2px 0 #000,  2px  2px 0 #000,
+     0   -2px 0 #000,  0    2px 0 #000,
+    -2px  0   0 #000,  2px  0   0 #000;
+  letter-spacing: 0.06em;
 }
 
 .card {
