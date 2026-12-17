@@ -24,15 +24,21 @@ declare global {
 }
 
 /** Possible reason for terminating a socket: Adming closed the room, player quit, or the game ended normally */
-type TerminationReason = "DELETED" | "CANCELED" | "FINISHED";
-const TERMINATION_REASONS: readonly string[] = ["DELETED", "CANCELED", "FINISHED"];
+type TerminationReasonAbrupt = "DELETED" | "CANCELED";
+type TerminationReasonFinished = "FINISHED";
+const TERMINATION_ABRUPT_REASONS: readonly TerminationReasonAbrupt[] = ["DELETED", "CANCELED"];
+const FINISHED: TerminationReasonFinished = "FINISHED";
+
+type TerminationMessages =
+  | { type: "terminated"; reason: TerminationReasonAbrupt }
+  | { type: "terminated"; reason: "FINISHED"; winner: string; };
 
 /* Messages the server can send over the room WebSocket */
 type ServerMessage =
   | { type: "joined"; sessionId: string; ready: boolean }
   | { type: "spectating"; ready: boolean }
   | { type: "ready" }
-  | { type: "terminated"; reason: TerminationReason };
+  | TerminationMessages;
 
 /** Message sent when joining as a player */
 type PlayerMessage = {
@@ -109,10 +115,18 @@ function parseMessage(data: unknown): ServerMessage | null {
   if (
     msg.type === "terminated" &&
     typeof msg.reason === "string" &&
-    TERMINATION_REASONS.includes(msg.reason)
+    TERMINATION_ABRUPT_REASONS.includes(msg.reason as TerminationReasonAbrupt)
   ) {
-    return { type: "terminated", reason: msg.reason as TerminationReason };
+    return { type: "terminated", reason: msg.reason as TerminationReasonAbrupt };
   }
+  if (
+    msg.type === "terminated" &&
+    msg.reason === FINISHED &&
+    typeof msg.winner === "string"
+  ) {
+    return { type: "terminated", reason: FINISHED, winner: msg.winner };
+  }
+
   return null;
 }
 
@@ -175,18 +189,18 @@ function run(): void {
   /**
    * Properly update the page once the server terminates this socket
    */
-  function handleTerminated(reason: TerminationReason): void {
+  function handleTerminated(msg: TerminationMessages): void {
     if (ended) return;
     ended = true;
 
-    if (reason === "FINISHED") {
-      setStatus(text.status.gameFinished, "success");
+    if (msg.reason === "FINISHED") {
+      setStatus(text.status.gameFinished(msg.winner), "success");
       setState("over");
       return;
     }
 
     const alertText =
-      reason === "DELETED"
+      msg.reason === "DELETED"
         ? text.status.roomDeleted
         : text.status.opponentQuit;
     socket.close();
@@ -234,7 +248,7 @@ function run(): void {
     const message = parseMessage(event.data);
     if (!message) return;
     if (message.type === "terminated") {
-      handleTerminated(message.reason);
+      handleTerminated(message);
       return;
     }
     if (gameStarted) return;

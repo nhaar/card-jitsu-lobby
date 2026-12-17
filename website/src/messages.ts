@@ -280,7 +280,7 @@ export interface RoomMessages {
     readonly disconnected: string;
 
     /** Server terminated the room: game ended normally */
-    readonly gameFinished: string;
+    readonly gameFinished: (winner: string) => string;
     /** Server terminated the room: an admin deleted it */
     readonly roomDeleted: string;
     /** Server terminated the room: the other player quit */
@@ -318,7 +318,7 @@ const roomEnglish: RoomMessages = {
     closedBeforeStart: "The server closed the connection before the game started.",
     disconnected: "Disconnected from the server.",
 
-    gameFinished: "The game is finished.",
+    gameFinished: (s) => `${s} wins.`,
     roomDeleted: "This room was deleted.",
     opponentQuit: "The other player quit, so the game was canceled.",
   },

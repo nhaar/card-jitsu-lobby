@@ -1,4 +1,4 @@
-import { Game, type PenguinInfo } from './game.js';
+import { Game, Ninja, type PenguinInfo } from './game.js';
 import type { Client } from '../servers/swfServer.js';
 
 export interface Context {
@@ -21,10 +21,12 @@ export class GameServer {
   constructor(
     handlers: Array<[string, HandlerFunction]>,
     penguins: [PenguinInfo, PenguinInfo],
-    onWin: () => void
+    onWin: (winner: string) => void
   ) {
     this.handlers = new Map(handlers);
-    this.game = new Game(penguins[0], penguins[1], onWin);
+    this.game = new Game(penguins[0], penguins[1], (n: Ninja) => {
+      onWin(n.info.name);
+    });
   }
 
   /**

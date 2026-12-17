@@ -85,7 +85,7 @@ function handlePick(ctx: Context, sessionId: number) {
         if (winningHand !== undefined) {
             ctx.send(null, 'czo', 0, winningHand.seat, ...winningHand.cards);
             setTimeout(() => {
-                ctx.game.onWin();
+                ctx.game.onWin(ctx.game.getNinja(winningHand.seat));
             }, GAME_FINISHED_TIMER_MS);
         }
     }

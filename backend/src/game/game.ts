@@ -184,15 +184,15 @@ export class Game {
   private cards = new Map<number, Card>();
   private valueModifier: [number, number] = [0, 0];
   private swapValue: boolean = false;
-  public readonly onWin: () => void;
+  public readonly onWin: (winner: Ninja) => void;
   private finished = false;
 
-  constructor(p1: PenguinInfo, p2: PenguinInfo, onWin: () => void) {
+  constructor(p1: PenguinInfo, p2: PenguinInfo, onWin: (winner: Ninja) => void) {
     this.n1 = new Ninja(p1, 0);
     this.n2 = new Ninja(p2, 1);
-    this.onWin = () => {
+    this.onWin = (winner: Ninja) => {
       this.finished = true;
-      onWin();
+      onWin(winner);
     };
   }
 
@@ -290,7 +290,6 @@ export class Game {
           }
         }
       }
-  
       
       i++;
     }

@@ -9,13 +9,18 @@ import type { Client } from "./servers/swfServer.js";
 export const MAX_PLAYERS = 2;
 export const DEFAULT_ROOM_ID = "room-1";
 
-type TerminationReason = "DELETED" | "FINISHED" | "CANCELED";
+type TerminationReasonAbrupt = "DELETED" | "CANCELED";
+type TerminationReasonFinished = "FINISHED";
 
 /** Message that is sent to web sockets upon the room being closed */
 type TerminationMessage = {
   type: "terminated";
-  reason: TerminationReason;
-};
+  reason: TerminationReasonAbrupt;
+} | {
+  type: "terminated";
+  reason: TerminationReasonFinished;
+  winner: string;
+}; 
 
 export interface NewPlayerData {
   name: string;
@@ -76,18 +81,15 @@ export class RoomHandler {
    * Frees room from memory and notify clients of the reason
    * Returns true if room existed
    */
-  private cleanRoom(name: string, reason: TerminationReason): boolean {
+  private cleanRoom(name: string, message: TerminationMessage): boolean {
     const room = this.rooms.get(name);
     if (!room) return false;
 
     this.rooms.delete(name);
     
     const webConnections = [...[...room.players.values()].map((p) => p.socket), ...room.spectators];
+
     for (const connection of webConnections) {
-      const message: TerminationMessage = {
-        type: "terminated",
-        reason: reason
-      };
       connection.terminate(JSON.stringify(message));
     }
     
@@ -108,7 +110,7 @@ export class RoomHandler {
    * Returns false if the room doesn't exist
    */
   deleteRoom(name: string): boolean {
-    return this.cleanRoom(name, "DELETED");
+    return this.cleanRoom(name, { type: "terminated", reason: "DELETED" });
   }
 
   getRoomInfo() {
@@ -154,8 +156,8 @@ export class RoomHandler {
     room.gameServer = new GameServer(
       this.gameHandlers,
       [penguins[0], penguins[1]],
-      () => {
-        this.cleanRoom(room.id, "FINISHED");
+      (winner: string) => {
+        this.cleanRoom(room.id, { type: "terminated", reason: "FINISHED", winner });
       }
     );
     this.gamesToRooms.set(room.gameServer, room);
@@ -277,7 +279,7 @@ export class RoomHandler {
       // force set to prevent a loop
       gameServer.forceSetFinished();
       if (room !== undefined) {
-        this.cleanRoom(room, "CANCELED");
+        this.cleanRoom(room, { type: "terminated", reason: "CANCELED" });
       }
     }
   }
