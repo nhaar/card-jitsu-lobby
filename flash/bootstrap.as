@@ -27,6 +27,32 @@ player_colours[13] = "0x8AE302";
 player_colours[14] = "0x93A0A4";
 player_colours[15] = "0x02A797";
 
+var musicURL = "";
+var musicClip;
+
+function stopMusic()
+{
+    if(!musicURL.length)
+    {
+        return false;
+    }
+    musicClip.removeMovieClip();
+    musicURL = "";
+    return true;
+}
+function playMusicURL(swfURL)
+{
+    if(swfURL.length)
+    {
+        musicClip = createEmptyMovieClip("music", 0);
+        musicURL = swfURL;
+        musicClip.loadMovie(swfURL);
+        return true;
+    }
+    stopMusic();
+    return false;
+}
+
 function getCurrentShell() {
     return SHELL;
 }
@@ -74,7 +100,7 @@ SHELL.getLocalizedString = getLocalizedString;
 SHELL.replace = replace;
 SHELL.getCurrentServerRoomId = nothing;
 SHELL.getPlayerHexFromId = getPlayerHexFromId;
-SHELL.stopGameMusic = nothing;
+SHELL.stopGameMusic = stopMusic;
 SHELL.getCookie = getCookie;
 SHELL.joinGameFromIglooStatus = false;
 SHELL.setJoinGameFromIgloo = nothing;
@@ -171,3 +197,5 @@ com.clubpenguin.util.Loader.setLocaleVersion(undefined);
 com.clubpenguin.util.Loader.setLocale(1);
 var movies = [isSpec ? "spec.swf" : "card.swf","walk.swf","ambient.swf"];
 com.clubpenguin.util.Loader.loadAllMovies(this,movies);
+
+playMusicURL("116.swf");
