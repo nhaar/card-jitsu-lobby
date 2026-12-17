@@ -1,5 +1,7 @@
 import { StaticDataTable } from "./static-table.js";
 
+export const STARTER_DECK = [1, 6, 9, 14, 17, 20, 22, 23, 26, 73, 89, 81];
+
 export type CardElement = 'f' | 's' | 'w';
 
 export type CardColor = 'b' | 'g' | 'o' | 'p' | 'y' | 'r';

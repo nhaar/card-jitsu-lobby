@@ -21,6 +21,12 @@ const createStatus = selectElement<HTMLParagraphElement>("#create-status");
 const refreshButton = selectElement<HTMLButtonElement>("#refresh-button");
 const listStatus = selectElement<HTMLParagraphElement>("#list-status");
 const roomList = selectElement<HTMLUListElement>("#room-list");
+const deckForm = selectElement<HTMLFormElement>("#deck-form");
+const deckInput = selectElement<HTMLTextAreaElement>("#deck-input");
+const deckButton = selectElement<HTMLButtonElement>("#deck-button");
+const deckStatus = selectElement<HTMLParagraphElement>("#deck-status");
+
+const MIN_DECK_AMOUNT = 5;
 
 function setStatus(el: HTMLElement, message: string, kind: "error" | "success" | "" = ""): void {
   el.textContent = message;
@@ -224,6 +230,55 @@ async function createRoom(): Promise<void> {
   }
 }
 
+/** A deck is a comma-separated list of whole numbers, like "1,2,3" */
+const DECK_PATTERN = /^\d+(,\d+)*$/;
+
+async function sendDeck(): Promise<void> {
+  // clear whitespace
+  const deck = deckInput.value.replace(/\s+/g, "");
+  if (!deck) {
+    setStatus(deckStatus, text.status.enterDeck, "error");
+    deckInput.focus();
+    return;
+  }
+  if (!DECK_PATTERN.test(deck)) {
+    setStatus(deckStatus, text.status.deckInvalid, "error");
+    deckInput.focus();
+    return;
+  }
+  if (deck.split(',').length < MIN_DECK_AMOUNT) {
+    setStatus(deckStatus, text.status.minimumDeckAmount(MIN_DECK_AMOUNT), "error")
+    deckInput.focus();
+    return;
+  }
+  const password = requirePassword(deckStatus);
+  if (password === null) return;
+
+  deckButton.disabled = true;
+  setStatus(deckStatus, text.status.sendingDeck);
+
+  try {
+    const response = await post("/deck", { secret: password, deck });
+    switch (response.status) {
+      case 200:
+        setStatus(deckStatus, text.status.deckSaved, "success");
+        break;
+      case 400:
+        setStatus(deckStatus, text.status.invalidCards, "error");
+        break;
+      case 403:
+        setStatus(deckStatus, text.status.wrongPassword, "error");
+        break;
+      default:
+        setStatus(deckStatus, text.status.serverDown, "error");
+    }
+  } catch {
+    setStatus(deckStatus, text.status.serverDown, "error");
+  } finally {
+    deckButton.disabled = false;
+  }
+}
+
 authForm.addEventListener("submit", (event) => {
   event.preventDefault();
   void refreshRooms();
@@ -235,3 +290,18 @@ createForm.addEventListener("submit", (event) => {
 });
 
 refreshButton.addEventListener("click", () => void refreshRooms());
+
+// prevent line breaks and flatten pasted ones
+deckInput.addEventListener("keydown", (event) => {
+  if (event.key === "Enter") event.preventDefault();
+});
+deckInput.addEventListener("input", () => {
+  if (/[\r\n]/.test(deckInput.value)) {
+    deckInput.value = deckInput.value.replace(/[\r\n]+/g, " ");
+  }
+});
+
+deckForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+  void sendDeck();
+});

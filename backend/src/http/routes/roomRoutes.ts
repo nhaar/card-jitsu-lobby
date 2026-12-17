@@ -1,5 +1,5 @@
 import { SECRET } from "../../env.js";
-import type { RoomHandler } from "../../roomHandler.js";
+import { ValidDeck, type RoomHandler } from "../../roomHandler.js";
 import type { Router } from "../router.js";
 import { requireString } from "../validation.js";
 
@@ -89,5 +89,27 @@ export function registerRoomRoutes(router: Router, roomHandler: RoomHandler): vo
         reason: "INCORRECT_PASSWORD"
       });
     }
+  });
+  router.post('/deck', async (ctx) => {
+    const body = await ctx.readJson();
+    const password = requireString(body, "secret");
+
+    if (password === SECRET) {
+      const deck = requireString(body, "deck");
+      const starterDeck = deck.split(',').map(n => Number(n));
+      const validDeck = ValidDeck.buildDeck(starterDeck);
+      if (validDeck === null) {
+        ctx.json(400, { success: false, reason: "FEW_CARDS" });
+        return;
+      }
+      roomHandler.deck = validDeck;
+      ctx.json(200, roomHandler.getRoomInfo());
+      return;
+    }
+    
+    ctx.json(403, {
+      success: false,
+      reason: "INCORRECT_PASSWORD"
+    });
   });
 }

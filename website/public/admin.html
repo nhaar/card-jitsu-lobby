@@ -21,6 +21,19 @@
     </form>
 
     <section>
+      <h2 id="deck-title" data-i18n="page.deckHeading"></h2>
+      <p class="section-description" id="deck-description" data-i18n="page.deckDescription"></p>
+      <form id="deck-form" novalidate>
+        <textarea id="deck-input" rows="1" spellcheck="false" autocomplete="off" required
+                  aria-labelledby="deck-title" aria-describedby="deck-description"></textarea>
+        <div class="form-actions">
+          <button class="btn btn-sm" type="submit" id="deck-button" data-i18n="page.deckButton"></button>
+        </div>
+        <p class="status" id="deck-status" role="status" aria-live="polite"></p>
+      </form>
+    </section>
+
+    <section>
       <h2 data-i18n="page.createHeading"></h2>
       <form id="create-form" novalidate>
         <label for="room-name" data-i18n="page.roomNameLabel"></label>

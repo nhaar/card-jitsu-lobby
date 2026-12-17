@@ -21,10 +21,11 @@ export class GameServer {
   constructor(
     handlers: Array<[string, HandlerFunction]>,
     penguins: [PenguinInfo, PenguinInfo],
+    deck: number[],
     onWin: (winner: string) => void
   ) {
     this.handlers = new Map(handlers);
-    this.game = new Game(penguins[0], penguins[1], (n: Ninja) => {
+    this.game = new Game(penguins[0], penguins[1], deck, (n: Ninja) => {
       onWin(n.info.name);
     });
   }

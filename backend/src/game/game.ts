@@ -57,10 +57,10 @@ export class Ninja {
     };
   private blockedElement: CardElement | null = null;
 
-  constructor(info: PenguinInfo, seat: number) {
+  constructor(info: PenguinInfo, seat: number, deck: number[]) {
     this.info = info;
     this.seat = seat;
-    this.hand = new Hand([1, 6, 9, 14, 17, 20, 22, 23, 26, 73, 89, 81]);
+    this.hand = new Hand([...deck]);
   }
 
   draw(id: number): number {
@@ -187,9 +187,14 @@ export class Game {
   public readonly onWin: (winner: Ninja) => void;
   private finished = false;
 
-  constructor(p1: PenguinInfo, p2: PenguinInfo, onWin: (winner: Ninja) => void) {
-    this.n1 = new Ninja(p1, 0);
-    this.n2 = new Ninja(p2, 1);
+  constructor(
+    p1: PenguinInfo,
+    p2: PenguinInfo,
+    deck: number[],
+    onWin: (winner: Ninja) => void
+  ) {
+    this.n1 = new Ninja(p1, 0, deck);
+    this.n2 = new Ninja(p2, 1, deck);
     this.onWin = (winner: Ninja) => {
       this.finished = true;
       onWin(winner);

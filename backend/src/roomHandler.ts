@@ -5,6 +5,7 @@ import type { PenguinInfo } from "./game/game.js";
 import { GameServer, type HandlerFunction } from "./game/gameServer.js";
 import { gameHandlers as defaultGameHandlers } from "./game/handlers.js";
 import type { Client } from "./servers/swfServer.js";
+import { CARDS, STARTER_DECK } from "./game/cards.js";
 
 export const MAX_PLAYERS = 2;
 export const DEFAULT_ROOM_ID = "room-1";
@@ -57,6 +58,25 @@ function shuffle<T>(items: readonly T[]): T[] {
   return result;
 }
 
+export class ValidDeck {
+  public static readonly MIN: number = 5;
+
+  private constructor(private deck: number[]) {}
+
+  /** Returns null if the deck has too few valid cards */
+  public static buildDeck(deck: number[]): ValidDeck | null {
+    deck = deck.filter(n => CARDS.get(n) !== undefined);
+    if (deck.length < ValidDeck.MIN) {
+      return null;
+    }
+    return new ValidDeck(deck);
+  }
+
+  public getCards(): number[] {
+    return [...this.deck];
+  }
+}
+
 export class RoomHandler {
   private rooms = new Map<string, Room>();
   /** map client -> their game */
@@ -64,6 +84,7 @@ export class RoomHandler {
   private gamesToRooms = new Map<GameServer, Room>();
   /** Game message handlers */
   private gameHandlers: Array<[string, HandlerFunction]>;
+  public deck: ValidDeck = ValidDeck.buildDeck(STARTER_DECK) as ValidDeck;
 
   constructor(gameHandlers: Array<[string, HandlerFunction]> = defaultGameHandlers) {
     this.gameHandlers = gameHandlers;
@@ -156,6 +177,7 @@ export class RoomHandler {
     room.gameServer = new GameServer(
       this.gameHandlers,
       [penguins[0], penguins[1]],
+      this.deck.getCards(),
       (winner: string) => {
         this.cleanRoom(room.id, { type: "terminated", reason: "FINISHED", winner });
       }

@@ -138,6 +138,10 @@ export interface AdminMessages {
     readonly refreshButton: string;
     /** Shown in the rooms area before anything has been loaded */
     readonly roomsPlaceholder: string;
+    /** Deck section: title, description and the send button */
+    readonly deckHeading: string;
+    readonly deckDescription: string;
+    readonly deckButton: string;
   };
 
   /** Text on each room row of the list */
@@ -176,6 +180,14 @@ export interface AdminMessages {
     readonly creating: string;
     readonly created: (name: string) => string;
     readonly alreadyExists: (name: string) => string;
+
+    /* sending the deck */
+    readonly enterDeck: string;
+    readonly deckInvalid: string;
+    readonly sendingDeck: string;
+    readonly deckSaved: string;
+    readonly minimumDeckAmount: (amount: number) => string;
+    readonly invalidCards: string;
   };
 
   /** Reasons that can be appended to a failure message */
@@ -202,6 +214,9 @@ const adminEnglish: AdminMessages = {
     roomsHeading: "Rooms",
     refreshButton: "Refresh",
     roomsPlaceholder: "ROOMS WILL SHOW UP HERE",
+    deckHeading: "Starter Deck",
+    deckDescription: "Write a comma separated list of card IDs to choose what the ninja'\s decks will be",
+    deckButton: "SEND"
   },
 
   room: {
@@ -234,6 +249,13 @@ const adminEnglish: AdminMessages = {
     creating: "Creating…",
     created: (name) => `"${name}" CREATED!`,
     alreadyExists: (name) => `"${name}" ALREADY EXISTS!`,
+
+    enterDeck: 'WRITE THE DECK FIRST',
+    deckInvalid: 'DECK HAS INVALID FORMAT',
+    sendingDeck: 'SENDING DECK…',
+    deckSaved: 'DECK SAVED!',
+    minimumDeckAmount: (a) => `AT LEAST ${a} ARE REQUIRED.`,
+    invalidCards: 'CARDS THAT DON\'T EXIST HAVE BEEN DETECTED.'
   },
 
   errors: {
