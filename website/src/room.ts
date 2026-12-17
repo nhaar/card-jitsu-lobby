@@ -1,5 +1,10 @@
 import { env } from "./env.js";
 import { selectElement } from "./dom.js";
+import { roomMessages as text } from "./messages.js";
+import { applyTranslations } from "./i18n.js";
+
+document.documentElement.lang = text.lang;
+applyTranslations(text);
 
 /* Minimal typing for the parts of Ruffle used */
 interface RufflePlayerElement extends HTMLElement {
@@ -115,10 +120,10 @@ function parseMessage(data: unknown): ServerMessage | null {
 function startGame(parameters: BootstrapParams): void {
   const ruffle = window.RufflePlayer?.newest();
   if (!ruffle) {
-    setStatus("Ruffle failed to load.", "error");
+    setStatus(text.status.ruffleFailed, "error");
     return;
   }
-  setStatus("Loading game…");
+  setStatus(text.status.loadingGame);
   const player = ruffle.createPlayer();
   stage.replaceChildren(player);
   setState("playing");
@@ -132,7 +137,7 @@ function startGame(parameters: BootstrapParams): void {
     })
     .then(() => setStatus(""))
     .catch(() => {
-      setStatus("Could not load the game file.", "error");
+      setStatus(text.status.gameLoadFailed, "error");
       setState("over");
     });
 }
@@ -150,14 +155,14 @@ function run(): void {
     spectating
       ? [!room && "room"]
       : [!name && "name", !room && "room", !rank && "rank", !color && "color"]
-  ).filter(Boolean);
+  ).filter((field): field is string => Boolean(field));
   if (missing.length > 0) {
-    setStatus(`Missing in the address: ${missing.join(", ")}. Go back and connect again.`, "error");
+    setStatus(text.status.missingParams(missing), "error");
     stage.replaceChildren();
     return;
   }
 
-  metaEl.textContent = spectating ? "Spectating" : `PENGUIN: ${name}`;
+  metaEl.textContent = spectating ? text.meta.spectating : text.meta.player(name);
 
   // This data is referent to the SWF: Ruffle will proxy this connection
   const ip = '127.0.0.1';
@@ -175,19 +180,19 @@ function run(): void {
     ended = true;
 
     if (reason === "FINISHED") {
-      setStatus("The game is finished.", "success");
+      setStatus(text.status.gameFinished, "success");
       setState("over");
       return;
     }
 
-    const text =
+    const alertText =
       reason === "DELETED"
-        ? "This room was deleted."
-        : "The other player quit, so the game was canceled.";
+        ? text.status.roomDeleted
+        : text.status.opponentQuit;
     socket.close();
-    setStatus(text, "error");
+    setStatus(alertText, "error");
     setState("over");
-    window.alert(text);
+    window.alert(alertText);
     window.location.assign("index.html");
   }
 
@@ -202,7 +207,7 @@ function run(): void {
   const url = new URL(env.webSocketUrl);
   const socket = new WebSocket(url);
 
-  setStatus("Connecting to the server…");
+  setStatus(text.status.connecting);
 
   socket.addEventListener("open", () => {
     socket.send('IDENTIFY:web');
@@ -210,7 +215,7 @@ function run(): void {
     if (spectating) {
       const spectator: SpectatorMessage = { type: "spectate", roomId: room };
       socket.send(JSON.stringify(spectator));
-      setStatus("Joining as a spectator…");
+      setStatus(text.status.joiningAsSpectator);
       return;
     }
 
@@ -222,7 +227,7 @@ function run(): void {
       color: Number(color)
     };
     socket.send(JSON.stringify(join));
-    setStatus("Joining the room…");
+    setStatus(text.status.joiningRoom);
   });
 
   socket.addEventListener("message", (event: MessageEvent) => {
@@ -246,7 +251,7 @@ function run(): void {
         if (message.ready) {
           beginGame();
         } else {
-          setStatus("Waiting for the other player…");
+          setStatus(text.status.waitingForOtherPlayer);
         }
         break;
       case "spectating":
@@ -255,7 +260,7 @@ function run(): void {
         if (message.ready) {
           beginGame();
         } else {
-          setStatus("Waiting for the players to be ready…");
+          setStatus(text.status.waitingForPlayersReady);
         }
         break;
       case "ready":
@@ -267,16 +272,14 @@ function run(): void {
 
   socket.addEventListener("error", () => {
     failed = true;
-    setStatus("Could not reach the server.", "error");
+    setStatus(text.status.unreachable, "error");
     if (gameStarted) setState("over");
   });
 
   socket.addEventListener("close", () => {
     if (failed || ended) return;
     setStatus(
-      gameStarted
-        ? "Disconnected from the server."
-        : "The server closed the connection before the game started.",
+      gameStarted ? text.status.disconnected : text.status.closedBeforeStart,
       "error",
     );
     if (gameStarted) setState("over");

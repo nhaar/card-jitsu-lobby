@@ -244,3 +244,84 @@ const adminEnglish: AdminMessages = {
 };
 
 export const adminMessages: AdminMessages = adminEnglish;
+
+export interface RoomMessages {
+  /** Language code for <html lang> */
+  readonly lang: string;
+
+  /** Static text of room.html */
+  readonly page: {
+    readonly documentTitle: string;
+    readonly backButton: string;
+  };
+
+  /** Line under the back button */
+  readonly meta: {
+    readonly spectating: string;
+    readonly player: (name: string) => string;
+  };
+
+  /** Status messages */
+  readonly status: {
+    /** Address is missing parameters, receives the names of the missing ones */
+    readonly missingParams: (fields: readonly string[]) => string;
+    readonly connecting: string;
+    readonly joiningRoom: string;
+    readonly joiningAsSpectator: string;
+    readonly waitingForOtherPlayer: string;
+    readonly waitingForPlayersReady: string;
+
+    readonly ruffleFailed: string;
+    readonly loadingGame: string;
+    readonly gameLoadFailed: string;
+
+    readonly unreachable: string;
+    readonly closedBeforeStart: string;
+    readonly disconnected: string;
+
+    /** Server terminated the room: game ended normally */
+    readonly gameFinished: string;
+    /** Server terminated the room: an admin deleted it */
+    readonly roomDeleted: string;
+    /** Server terminated the room: the other player quit */
+    readonly opponentQuit: string;
+  };
+}
+
+const roomEnglish: RoomMessages = {
+  lang: "en",
+
+  page: {
+    documentTitle: "Room",
+    backButton: "Back",
+  },
+
+  meta: {
+    spectating: "Spectating",
+    player: (name) => `PENGUIN: ${name}`,
+  },
+
+  status: {
+    missingParams: (fields) =>
+      `Missing in the address: ${fields.join(", ")}. Go back and connect again.`,
+    connecting: "Connecting to the server…",
+    joiningRoom: "Joining the room…",
+    joiningAsSpectator: "Joining as a spectator…",
+    waitingForOtherPlayer: "Waiting for the other player…",
+    waitingForPlayersReady: "Waiting for the players to be ready…",
+
+    ruffleFailed: "Ruffle failed to load.",
+    loadingGame: "Loading game…",
+    gameLoadFailed: "Could not load the game file.",
+
+    unreachable: "Could not reach the server.",
+    closedBeforeStart: "The server closed the connection before the game started.",
+    disconnected: "Disconnected from the server.",
+
+    gameFinished: "The game is finished.",
+    roomDeleted: "This room was deleted.",
+    opponentQuit: "The other player quit, so the game was canceled.",
+  },
+};
+
+export const roomMessages: RoomMessages = roomEnglish;
