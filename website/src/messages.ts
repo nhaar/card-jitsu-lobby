@@ -264,7 +264,7 @@ export interface RoomMessages {
   /** Status messages */
   readonly status: {
     /** Address is missing parameters, receives the names of the missing ones */
-    readonly missingParams: (fields: readonly string[]) => string;
+    readonly missingParams: string;
     readonly connecting: string;
     readonly joiningRoom: string;
     readonly joiningAsSpectator: string;
@@ -302,25 +302,24 @@ const roomEnglish: RoomMessages = {
   },
 
   status: {
-    missingParams: (fields) =>
-      `Missing in the address: ${fields.join(", ")}. Go back and connect again.`,
-    connecting: "Connecting to the server…",
-    joiningRoom: "Joining the room…",
-    joiningAsSpectator: "Joining as a spectator…",
-    waitingForOtherPlayer: "Waiting for the other player…",
-    waitingForPlayersReady: "Waiting for the players to be ready…",
+    missingParams: "YOUR INFORMATION IS ALL WRONG. GO BACK AND FILL THE FORM.",
+    connecting: "CONNECTING…",
+    joiningRoom: "JOINING…",
+    joiningAsSpectator: "JOINING…",
+    waitingForOtherPlayer: "WAITING FOR THE OTHER NINJA…",
+    waitingForPlayersReady: "WAITING FOR THE NINJAS TO BE READY…",
 
-    ruffleFailed: "Ruffle failed to load.",
-    loadingGame: "Loading game…",
-    gameLoadFailed: "Could not load the game file.",
+    ruffleFailed: "Ruffle failed to load",
+    loadingGame: "LOADING…",
+    gameLoadFailed: "Error loading game",
 
-    unreachable: "Could not reach the server.",
-    closedBeforeStart: "The server closed the connection before the game started.",
-    disconnected: "Disconnected from the server.",
+    unreachable: "SERVER ERROR",
+    closedBeforeStart: "SOMETHING WENT WRONG. WHAT ARE YOU DOING?",
+    disconnected: "DISCONNECTED",
 
     gameFinished: (s) => `${s} wins.`,
-    roomDeleted: "This room was deleted.",
-    opponentQuit: "The other player quit, so the game was canceled.",
+    roomDeleted: "THIS ROOM WAS DELETED",
+    opponentQuit: "THE OTHER NINJA LEFT THE GAME",
   },
 };
 

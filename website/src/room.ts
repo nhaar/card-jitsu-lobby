@@ -171,7 +171,7 @@ function run(): void {
       : [!name && "name", !room && "room", !rank && "rank", !color && "color"]
   ).filter((field): field is string => Boolean(field));
   if (missing.length > 0) {
-    setStatus(text.status.missingParams(missing), "error");
+    setStatus(text.status.missingParams, "error");
     stage.replaceChildren();
     return;
   }
