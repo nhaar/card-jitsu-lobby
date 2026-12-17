@@ -103,7 +103,8 @@ class com.clubpenguin.games.card.GameEngine extends com.clubpenguin.util.StateMa
       }
       else
       {
-         if (o.instr == "judge") {
+         if (o.instr == "judge" || o.instr == "power" || o.instr == "power1")
+         {
             this.changeState("stateJudge");
          }
          this.handleEvent("onGameMove",o)
