@@ -484,7 +484,7 @@ class com.clubpenguin.games.card.GameEngine extends com.clubpenguin.util.StateMa
             switch(utEventData.instr)
             {
                case "judge":
-                  winningSeat = utEventData.data.shift();
+                  winningSeat = Number(utEventData.data.shift());
                   unusedResultField = utEventData.data.shift();
                   winningCard = this.seatMap[winningSeat].pick;
                   this.sequence.addDelay(1000);
@@ -501,6 +501,7 @@ class com.clubpenguin.games.card.GameEngine extends com.clubpenguin.util.StateMa
                      this.dLearningManager.playerLostRound();
                      return;
                   }
+
                   var winningPlayer = this.seatMap[winningSeat];
                   var losingPlayer = this.seatMap[(winningSeat + 1) % 2];
 
@@ -618,7 +619,7 @@ class com.clubpenguin.games.card.GameEngine extends com.clubpenguin.util.StateMa
          }
          else
          {
-            this.seatMap[this.oGameOverData.winSeat].pick.terminate();
+            this.seatMap[this.oGameOverData.winseat].pick.terminate();
             // this.oGameOverData.winseat != this.myPlayer.seat ? this.opponent.pick.terminate() : this.myPlayer.pick.terminate();
          }
          this.sequence.addFunction({i:this,f:"ninjaAnimate",p:["tie",null,true]});
