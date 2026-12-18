@@ -184,20 +184,20 @@ export class Game {
   private cards = new Map<number, Card>();
   private valueModifier: [number, number] = [0, 0];
   private swapValue: boolean = false;
-  public readonly onWin: (winner: Ninja) => void;
+  public readonly onWin: () => void;
   private finished = false;
 
   constructor(
     p1: PenguinInfo,
     p2: PenguinInfo,
     deck: number[],
-    onWin: (winner: Ninja) => void
+    onWin: () => void
   ) {
     this.n1 = new Ninja(p1, 0, deck);
     this.n2 = new Ninja(p2, 1, deck);
-    this.onWin = (winner: Ninja) => {
+    this.onWin = () => {
       this.finished = true;
-      onWin(winner);
+      onWin();
     };
   }
 

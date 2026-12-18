@@ -12,6 +12,7 @@ interface RufflePlayerElement extends HTMLElement {
     url: string;
     parameters?: Record<string, string>;
     socketProxy?: { host: string; port: number; proxyUrl: string }[];
+    allowScriptAccess?: boolean;
     autoplay?: "auto" | "on" | "off";
     unmuteOverlay?: "visible" | "hidden";
     splashScreen?: boolean;
@@ -23,25 +24,21 @@ interface RuffleSource {
 declare global {
   interface Window {
     RufflePlayer?: { newest(): RuffleSource | null };
+    /** Function given to the SWF that loads the victory message */
+    onGameFinished?: (message: string) => void;
   }
 }
 
 /** Possible reason for terminating a socket: Adming closed the room, player quit, or the game ended normally */
-type TerminationReasonAbrupt = "DELETED" | "CANCELED";
-type TerminationReasonFinished = "FINISHED";
-const TERMINATION_ABRUPT_REASONS: readonly TerminationReasonAbrupt[] = ["DELETED", "CANCELED"];
-const FINISHED: TerminationReasonFinished = "FINISHED";
-
-type TerminationMessages =
-  | { type: "terminated"; reason: TerminationReasonAbrupt }
-  | { type: "terminated"; reason: "FINISHED"; winner: string; };
+type TerminationReason = "DELETED" | "CANCELED" | "FINISHED";
+const TERMINATION_ABRUPT_REASONS: readonly TerminationReason[] = ["DELETED", "CANCELED", "FINISHED"];
 
 /* Messages the server can send over the room WebSocket */
 type ServerMessage =
   | { type: "joined"; sessionId: string; ready: boolean }
   | { type: "spectating"; ready: boolean }
   | { type: "ready" }
-  | TerminationMessages;
+  | { type: "terminated"; reason: TerminationReason };
 
 /** Message sent when joining as a player */
 type PlayerMessage = {
@@ -118,16 +115,9 @@ function parseMessage(data: unknown): ServerMessage | null {
   if (
     msg.type === "terminated" &&
     typeof msg.reason === "string" &&
-    TERMINATION_ABRUPT_REASONS.includes(msg.reason as TerminationReasonAbrupt)
+    TERMINATION_ABRUPT_REASONS.includes(msg.reason as TerminationReason)
   ) {
-    return { type: "terminated", reason: msg.reason as TerminationReasonAbrupt };
-  }
-  if (
-    msg.type === "terminated" &&
-    msg.reason === FINISHED &&
-    typeof msg.winner === "string"
-  ) {
-    return { type: "terminated", reason: FINISHED, winner: msg.winner };
+    return { type: "terminated", reason: msg.reason as TerminationReason };
   }
 
   return null;
@@ -154,6 +144,7 @@ function startGame(parameters: BootstrapParams): void {
       autoplay: "on",
       unmuteOverlay: "hidden",
       splashScreen: false,
+      allowScriptAccess: true,
     })
     .then(() => setStatus(""))
     .catch(() => {
@@ -195,21 +186,20 @@ function run(): void {
   /**
    * Properly update the page once the server terminates this socket
    */
-  function handleTerminated(msg: TerminationMessages): void {
+  function handleTerminated(reason: TerminationReason): void {
     if (ended) return;
     ended = true;
 
-    if (msg.reason === "FINISHED") {
-      setStatus(text.status.gameFinished(msg.winner), "success");
-      setState("over");
+    socket.close();
+
+    if (reason === "FINISHED") {
       return;
     }
 
     const alertText =
-      msg.reason === "DELETED"
+      reason === "DELETED"
         ? text.status.roomDeleted
         : text.status.opponentQuit;
-    socket.close();
     setStatus(alertText, "error");
     setState("over");
     window.alert(alertText);
@@ -254,7 +244,7 @@ function run(): void {
     const message = parseMessage(event.data);
     if (!message) return;
     if (message.type === "terminated") {
-      handleTerminated(message);
+      handleTerminated(message.reason);
       return;
     }
     if (gameStarted) return;
@@ -306,6 +296,10 @@ function run(): void {
   });
 
   window.addEventListener("pagehide", () => socket.close());
+  window.onGameFinished = (message) => {
+    setStatus(message, "success");
+    setState("over");
+  }
 }
 
 run();

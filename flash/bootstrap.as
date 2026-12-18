@@ -114,7 +114,13 @@ function getCurrentInterface() {
     return INTERFACE;
 }
 
-INTERFACE.showPrompt = nothing;
+function showPrompt(type, message) {
+    if (type == "ok") {
+        flash.external.ExternalInterface.call("onGameFinished", message);
+    }
+}
+
+INTERFACE.showPrompt = showPrompt;
 INTERFACE.showEndGameScreen = nothing;
 
 function getCurrentEngine() {
