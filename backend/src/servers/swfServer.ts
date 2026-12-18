@@ -56,6 +56,7 @@ export function createSwfServer(
       let pending = "";
       let joined = false;
       let rejected = false;
+      let spectator = false;
 
       const reject = (reason: string): void => {
         rejected = true;
@@ -83,6 +84,10 @@ export function createSwfServer(
           request.kind === "player" ? request.sessionId : null,
           client,
         );
+
+        if (request.kind === "spectator") {
+          spectator = true;
+        }
 
         if (!result.ok) {
           reject(result.reason);
@@ -115,7 +120,9 @@ export function createSwfServer(
           if (pending.length > MAX_PENDING_CHARS) connection.close();
         },
         onClose: () => {
-          roomHandler.cancelIfInGame(client);
+          if (!spectator) {
+            roomHandler.cancelIfInGame(client);
+          }
           clearTimeout(joinTimeout);
           if (joined) onDisconnect?.(client);
         },
