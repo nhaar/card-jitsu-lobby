@@ -89,7 +89,8 @@ function handleJoin({ roomHandler, connection, setSession }: ConnectionContext, 
   send(connection, {
     type: "joined",
     sessionId: result.player.sessionId,
-    ready: ready
+    ready: ready,
+    music: result.room.music
   });
 
   if (ready) notifyGameStarted(roomHandler, msg.roomId, connection);
@@ -117,7 +118,8 @@ function handleSpectate({ roomHandler, connection, setSession }: ConnectionConte
   setSession({ kind: "spectator", roomId: msg.roomId });
   send(connection, {
     type: "spectating",
-    ready: result.ready
+    ready: result.ready,
+    music: result.room
   });
 }
 

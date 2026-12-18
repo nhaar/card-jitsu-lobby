@@ -35,7 +35,8 @@ export function registerRoomRoutes(router: Router, roomHandler: RoomHandler): vo
 
     if (password === SECRET) {
       const name = requireString(body, "name");
-      const added = roomHandler.createRoom(name);
+      const music = requireString(body, "music");
+      const added = roomHandler.createRoom(name, music);
       if (added) {
         ctx.json(200, {
           success: true

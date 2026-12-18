@@ -28,14 +28,15 @@ export interface NewPlayerData {
 type CantJoinError = "ROOM_NOT_FOUND" | "ROOM_FULL" | "NAME_TAKEN";
 
 export type AddPlayerResult =
-  | { ok: true; player: Player }
+  | { ok: true; player: Player, room: Room }
   | { ok: false; reason: CantJoinError };
 
 export type AddSpectatorResult =
   | { 
     ok: true;
     /** whether the room's game has already started */
-    ready: boolean 
+    ready: boolean;
+    room: Room
   }
   | { ok: false; reason: "ROOM_NOT_FOUND" };
 
@@ -85,11 +86,11 @@ export class RoomHandler {
     this.gameHandlers = gameHandlers;
   }
 
-  createRoom(name: string): boolean {
+  createRoom(name: string, music: string): boolean {
     if (this.rooms.has(name)) {
       return false;
     }
-    this.rooms.set(name, this.buildRoom(name));
+    this.rooms.set(name, { id: name, music, players: new Map(), spectators: new Set(), gameServer: null });
     return true;
   }
 
@@ -207,7 +208,7 @@ export class RoomHandler {
       seat: -1
     };
     room.players.set(player.sessionId, player);
-    return { ok: true, player };
+    return { ok: true, player, room };
   }
 
   removeClient(roomId: string, connection: Connection): void {
@@ -227,16 +228,12 @@ export class RoomHandler {
     if (!room) return { ok: false, reason: "ROOM_NOT_FOUND" };
 
     room.spectators.add(connection);
-    return { ok: true, ready: room.gameServer !== null };
+    return { ok: true, ready: room.gameServer !== null, room };
   }
 
   getSpectators(roomId: string): Connection[] {
     const room = this.rooms.get(roomId);
     return room ? [...room.spectators] : [];
-  }
-
-  private buildRoom(id: string): Room {
-    return { id, players: new Map(), spectators: new Set(), gameServer: null };
   }
 
   /**

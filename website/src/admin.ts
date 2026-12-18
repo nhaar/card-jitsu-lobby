@@ -216,7 +216,7 @@ async function createRoom(): Promise<void> {
   setStatus(createStatus, text.status.creating);
 
   try {
-    const response = await post("/create", { secret: password, name });
+    const response = await post("/create", { secret: password, name, music: "116" });
     switch (response.status) {
       case 200:
         setStatus(createStatus, text.status.created(name), "success");

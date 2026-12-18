@@ -11,9 +11,10 @@ export interface Player {
 }
 
 export interface Room {
-  id: string;
+  readonly id: string;
   /** Players with websocket connection keyed by sessionId */
-  players: Map<string, Player>;
-  spectators: Set<Connection>;
+  readonly players: Map<string, Player>;
+  readonly spectators: Set<Connection>;
   gameServer: GameServer | null;
+  readonly music: string;
 }

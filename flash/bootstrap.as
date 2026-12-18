@@ -204,4 +204,4 @@ com.clubpenguin.util.Loader.setLocale(1);
 var movies = [isSpec ? "spec.swf" : "card.swf","walk.swf","ambient.swf"];
 com.clubpenguin.util.Loader.loadAllMovies(this,movies);
 
-playMusicURL("116.swf");
+playMusicURL(_root.music + ".swf");

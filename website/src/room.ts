@@ -33,10 +33,12 @@ declare global {
 type TerminationReason = "DELETED" | "CANCELED" | "FINISHED";
 const TERMINATION_ABRUPT_REASONS: readonly TerminationReason[] = ["DELETED", "CANCELED", "FINISHED"];
 
+type RoomEnterInfo = { music: string; ready: boolean; };
+
 /* Messages the server can send over the room WebSocket */
 type ServerMessage =
-  | { type: "joined"; sessionId: string; ready: boolean }
-  | { type: "spectating"; ready: boolean }
+  | ({ type: "joined"; sessionId: string; } & RoomEnterInfo)
+  | ({ type: "spectating"; ready: boolean } & RoomEnterInfo)
   | { type: "ready" }
   | { type: "terminated"; reason: TerminationReason };
 
@@ -60,6 +62,7 @@ type BootstrapParams = {
   ip: string;
   port: string;
   room: string;
+  music: string;
 } & ({
   spec: "1";
 } | {
@@ -88,39 +91,61 @@ function setStatus(message: string, kind: "error" | "success" | "" = ""): void {
   statusEl.dataset.kind = kind;
 }
 
-/** Parse raw text as a server message */
-function parseMessage(data: unknown): ServerMessage | null {
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null;
+}
+
+function isTerminationReason(value: unknown): value is TerminationReason {
+  return (
+    typeof value === "string" &&
+    TERMINATION_ABRUPT_REASONS.includes(value as TerminationReason)
+  );
+}
+
+function parseJson(data: unknown): unknown {
   if (typeof data !== "string") return null;
-  let parsed: unknown;
   try {
-    parsed = JSON.parse(data);
+    return JSON.parse(data);
   } catch {
     return null;
   }
-  if (!parsed || typeof parsed !== "object") return null;
+}
 
-  const msg = parsed as Record<string, unknown>;
-  if (
-    msg.type === "joined" &&
-    (typeof msg.sessionId === "string" || typeof msg.sessionId === "number")
-  ) {
-    return { type: "joined", sessionId: String(msg.sessionId), ready: msg.ready === true };
-  }
-  if (msg.type === "spectating") {
-    return { type: "spectating", ready: msg.ready === true };
-  }
-  if (msg.type === "ready") {
-    return { type: "ready" };
-  }
-  if (
-    msg.type === "terminated" &&
-    typeof msg.reason === "string" &&
-    TERMINATION_ABRUPT_REASONS.includes(msg.reason as TerminationReason)
-  ) {
-    return { type: "terminated", reason: msg.reason as TerminationReason };
-  }
+function parseRoomEnterInfo(msg: Record<string, unknown>): RoomEnterInfo | null {
+  if (typeof msg.music !== "string") return null;
+  return { music: msg.music, ready: msg.ready === true };
+}
 
-  return null;
+function parseMessage(data: unknown): ServerMessage | null {
+  const msg = parseJson(data);
+  if (!isRecord(msg)) return null;
+
+  switch (msg.type) {
+    case "joined": {
+      const { sessionId } = msg;
+      if (typeof sessionId !== "string" && typeof sessionId !== "number") {
+        return null;
+      }
+      const info = parseRoomEnterInfo(msg);
+      return info && { type: "joined", sessionId: String(sessionId), ...info };
+    }
+
+    case "spectating": {
+      const info = parseRoomEnterInfo(msg);
+      return info && { type: "spectating", ...info };
+    }
+
+    case "ready":
+      return { type: "ready" };
+
+    case "terminated":
+      return isTerminationReason(msg.reason)
+        ? { type: "terminated", reason: msg.reason }
+        : null;
+
+    default:
+      return null;
+  }
 }
 
 /** Loads the SWF in Ruffle, passing the given SWF parameters to it */
@@ -256,7 +281,8 @@ function run(): void {
             ip,
             port,
             session: message.sessionId,
-            room
+            room,
+            music: message.music
           };
         if (message.ready) {
           beginGame();
@@ -266,7 +292,7 @@ function run(): void {
         break;
       case "spectating":
         if (!spectating) break;
-        gameParams = { ip, port, room, spec: "1"};
+        gameParams = { ip, port, room, spec: "1", music: message.music };
         if (message.ready) {
           beginGame();
         } else {
