@@ -1,6 +1,8 @@
 import { post, selectElement } from "./dom.js";
 import { adminMessages as text } from "./messages.js";
 import { applyTranslations } from "./i18n.js";
+import { createCustomSelect } from "./custom-select.js";
+import { deckForPreset } from "./decks.js";
 
 document.documentElement.lang = text.lang;
 applyTranslations(text);
@@ -27,6 +29,13 @@ const deckButton = selectElement<HTMLButtonElement>("#deck-button");
 const deckStatus = selectElement<HTMLParagraphElement>("#deck-status");
 
 const MIN_DECK_AMOUNT = 5;
+
+createCustomSelect("deck-preset", (preset) => {
+  const deck = deckForPreset(preset);
+  if (deck === null) return;
+  deckInput.value = deck;
+  setStatus(deckStatus, "");
+});
 
 function setStatus(el: HTMLElement, message: string, kind: "error" | "success" | "" = ""): void {
   el.textContent = message;

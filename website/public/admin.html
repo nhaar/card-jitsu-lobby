@@ -26,7 +26,27 @@
       <form id="deck-form" novalidate>
         <textarea id="deck-input" rows="1" spellcheck="false" autocomplete="off" required
                   aria-labelledby="deck-title" aria-describedby="deck-description"></textarea>
-        <div class="form-actions">
+        <div class="deck-row">
+          <div class="select">
+            <div id="deck-preset-trigger" class="select-trigger" role="combobox" tabindex="0"
+                 aria-labelledby="deck-title" aria-haspopup="listbox"
+                 aria-controls="deck-preset-list" aria-expanded="false">
+              <span class="select-value is-placeholder" data-i18n="page.deckPlaceholder"></span>
+            </div>
+
+            <ul id="deck-preset-list" class="select-list" role="listbox" aria-labelledby="deck-title" hidden>
+            <li id="deck-preset-vanilla" role="option" data-value="vanilla" aria-selected="false">
+              <span data-i18n="page.deckPresets.vanilla"></span>
+            </li>
+            <li id="deck-preset-every" role="option" data-value="all" aria-selected="false">
+              <span data-i18n="page.deckPresets.every"></span>
+            </li>
+            <li id="deck-preset-power" role="option" data-value="power" aria-selected="false">
+              <span data-i18n="page.deckPresets.power"></span>
+            </li>
+            </ul>
+            <input type="hidden" id="deck-preset-value" value="">
+          </div>
           <button class="btn btn-sm" type="submit" id="deck-button" data-i18n="page.deckButton"></button>
         </div>
         <p class="status" id="deck-status" role="status" aria-live="polite"></p>

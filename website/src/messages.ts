@@ -1,3 +1,5 @@
+import type { DeckPreset } from "./decks.js";
+
 export type RankKey =
   | "none" | "white" | "yellow" | "orange" | "green" | "blue"
   | "red" | "purple" | "brown" | "black" | "ninja";
@@ -142,6 +144,10 @@ export interface AdminMessages {
     readonly deckHeading: string;
     readonly deckDescription: string;
     readonly deckButton: string;
+
+    /** Placeholder of the deck preset select, and the names of its options */
+    readonly deckPlaceholder: string;
+    readonly deckPresets: Readonly<Record<DeckPreset, string>>;
   };
 
   /** Text on each room row of the list */
@@ -216,7 +222,13 @@ const adminEnglish: AdminMessages = {
     roomsPlaceholder: "ROOMS WILL SHOW UP HERE",
     deckHeading: "Starter Deck",
     deckDescription: "Write a comma separated list of card IDs to choose what the ninja'\s decks will be",
-    deckButton: "SEND"
+    deckButton: "SEND",
+    deckPlaceholder: "<load a deck preset here>",
+    deckPresets: {
+      vanilla: "Starter Deck",
+      every: "All Cards",
+      power: "All Powercards"
+    },
   },
 
   room: {
