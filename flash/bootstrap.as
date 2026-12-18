@@ -44,7 +44,7 @@ function playMusicURL(swfURL)
 {
     if(swfURL.length)
     {
-        musicClip = createEmptyMovieClip("music", 0);
+        musicClip = createEmptyMovieClip("music", 9999);
         musicURL = swfURL;
         musicClip.loadMovie(swfURL);
         return true;
