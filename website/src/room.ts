@@ -12,6 +12,9 @@ interface RufflePlayerElement extends HTMLElement {
     url: string;
     parameters?: Record<string, string>;
     socketProxy?: { host: string; port: number; proxyUrl: string }[];
+    autoplay?: "auto" | "on" | "off";
+    unmuteOverlay?: "visible" | "hidden";
+    splashScreen?: boolean;
   }): Promise<void>;
 }
 interface RuffleSource {
@@ -148,6 +151,9 @@ function startGame(parameters: BootstrapParams): void {
       socketProxy: [
         { host: '127.0.0.1', port: 8080, proxyUrl: env.webSocketUrl }
       ],
+      autoplay: "on",
+      unmuteOverlay: "hidden",
+      splashScreen: false,
     })
     .then(() => setStatus(""))
     .catch(() => {
