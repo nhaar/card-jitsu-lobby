@@ -119,7 +119,7 @@ function handleSpectate({ roomHandler, connection, setSession }: ConnectionConte
   send(connection, {
     type: "spectating",
     ready: result.ready,
-    music: result.room
+    music: result.room.music
   });
 }
 

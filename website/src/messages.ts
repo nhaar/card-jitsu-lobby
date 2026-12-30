@@ -125,6 +125,17 @@ const english: LobbyMessages = {
 
 export const lobbyMessages: LobbyMessages = english;
 
+export type MusicKey =
+  | "ballet" | "biggestbattles" | "blackout" | "bullet" | "bullseye"
+  | "cannonfire" | "captain" | "challenge" | "city" | "collide"
+  | "drivingguitar" | "elemental" | "epf" | "fire" | "gearup"
+  | "geyser" | "glitter" | "herbert" | "howitzer" | "hydraelectrict"
+  | "irish" | "letthegames" | "mwave" | "ninja" | "organic"
+  | "paparazzi" | "pirate" | "pufflelaunch" | "robot" | "rumba"
+  | "samba" | "shadow" | "snow" | "standdefend" | "techno"
+  | "treasure" | "tusk" | "unusedgdtitle" | "water" | "water2"
+  | "waterbattle" | "weelite";
+
 // entries depending on time and number are functions
 export interface AdminMessages {
   readonly lang: string;
@@ -148,6 +159,10 @@ export interface AdminMessages {
     /** Placeholder of the deck preset select, and the names of its options */
     readonly deckPlaceholder: string;
     readonly deckPresets: Readonly<Record<DeckPreset, string>>;
+
+    readonly musicLabel: string;
+    readonly musicPlaceholder: string;
+    readonly musicOptions: Readonly<Record<MusicKey, string>>;
   };
 
   /** Text on each room row of the list */
@@ -194,6 +209,7 @@ export interface AdminMessages {
     readonly deckSaved: string;
     readonly minimumDeckAmount: (amount: number) => string;
     readonly invalidCards: string;
+    readonly chooseMusic: string;
   };
 
   /** Reasons that can be appended to a failure message */
@@ -228,6 +244,52 @@ const adminEnglish: AdminMessages = {
       vanilla: "Starter Deck",
       every: "All Cards",
       power: "All Powercards"
+    },
+    musicLabel: "Music",
+    musicPlaceholder: "Choose a track",
+    musicOptions: {
+      ballet: "Electric Ballet",
+      biggestbattles: "Biggest Battles",
+      blackout: "Operation: Blackout",
+      bullet: "Puffle Bullet",
+      bullseye: "Bull's Eye",
+      cannonfire: "Cannon Fire",
+      captain: "Captain Aaaar",
+      challenge: "Challenge (Unused GD)",
+      city: "City of Heroes",
+      collide: "Collide and Conquer",
+      drivingguitar: "Driving Guitar",
+      elemental: "Card-Jitsu Elemental",
+      epf: "EPF Command Room",
+      fire: "Fire Path",
+      gearup: "Gear Up",
+      geyser: "Geyser Theme",
+      glitter: "Glitter and Glow",
+      herbert: "Herbert Boss Battle",
+      howitzer: "Puffle Howitzer",
+      hydraelectrict: "Hydra Electric Damage",
+      irish: "Irish Jig",
+      letthegames: "Let the Games Begin",
+      mwave: "Maximum Wave",
+      ninja: "Ninja Training",
+      organic: "Organic Journey",
+      paparazzi: "Paparazzi",
+      pirate: "Pirates of Club Penguin",
+      pufflelaunch: "Puffle Launch",
+      robot: "Robot Battle",
+      rumba: "Spanish Rumba",
+      samba: "Samba Sensation",
+      shadow: "Card-Jitsu Shadow",
+      snow: "Card-Jitsu Snow",
+      standdefend: "Stand and Defend",
+      techno: "Techno Cowboy",
+      treasure: "Treasure and Glory",
+      tusk: "Tusk",
+      unusedgdtitle: "Game Day Title (unused)",
+      water: "Water Dojo",
+      water2: "Unused Water",
+      waterbattle: "Card-Jitsu Water Battle",
+      weelite: "We Are The Elite",
     },
   },
 
@@ -267,7 +329,8 @@ const adminEnglish: AdminMessages = {
     sendingDeck: 'SENDING DECK…',
     deckSaved: 'DECK SAVED!',
     minimumDeckAmount: (a) => `AT LEAST ${a} ARE REQUIRED.`,
-    invalidCards: 'CARDS THAT DON\'T EXIST HAVE BEEN DETECTED.'
+    invalidCards: 'CARDS THAT DON\'T EXIST HAVE BEEN DETECTED.',
+    chooseMusic: "CHOOSE THE TUNE THAT PLAYS.",
   },
 
   errors: {

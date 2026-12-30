@@ -8,6 +8,8 @@ interface CustomSelect {
   markInvalid(): void;
   /** Focuses the element */
   focus(): void;
+  /** Selects the option with this data-value, if it exists */
+  select(value: string): void;
 }
 
 /**
@@ -130,6 +132,9 @@ export function createCustomSelect(
     },
     focus() {
       trigger.focus();
+    },
+    select(value: string) {
+      choose(options.findIndex((o) => o.dataset.value === value));
     },
   };
 }

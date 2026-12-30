@@ -56,11 +56,69 @@
     <section>
       <h2 data-i18n="page.createHeading"></h2>
       <form id="create-form" novalidate>
-        <label for="room-name" data-i18n="page.roomNameLabel"></label>
-        <div class="inline">
+        <div class="field">
+          <label for="room-name" data-i18n="page.roomNameLabel"></label>
           <input id="room-name" type="text" autocomplete="off" required>
-          <button class="btn" type="submit" id="create-button" data-i18n="page.createButton"></button>
         </div>
+
+        <div class="field">
+          <span id="music-title" data-i18n="page.musicLabel"></span>
+          <div class="select">
+            <div id="music-trigger" class="select-trigger" role="combobox" tabindex="0"
+                aria-labelledby="music-title" aria-haspopup="listbox"
+                aria-controls="music-list" aria-expanded="false">
+              <span class="select-value is-placeholder" data-i18n="page.musicPlaceholder"></span>
+            </div>
+
+            <ul id="music-list" class="select-list" role="listbox" aria-labelledby="music-title" hidden>
+              <li id="music-ballet" role="option" data-value="ballet" aria-selected="false"><span data-i18n="page.musicOptions.ballet"></span></li>
+              <li id="music-biggestbattles" role="option" data-value="biggestbattles" aria-selected="false"><span data-i18n="page.musicOptions.biggestbattles"></span></li>
+              <li id="music-blackout" role="option" data-value="blackout" aria-selected="false"><span data-i18n="page.musicOptions.blackout"></span></li>
+              <li id="music-bullet" role="option" data-value="bullet" aria-selected="false"><span data-i18n="page.musicOptions.bullet"></span></li>
+              <li id="music-bullseye" role="option" data-value="bullseye" aria-selected="false"><span data-i18n="page.musicOptions.bullseye"></span></li>
+              <li id="music-cannonfire" role="option" data-value="cannonfire" aria-selected="false"><span data-i18n="page.musicOptions.cannonfire"></span></li>
+              <li id="music-captain" role="option" data-value="captain" aria-selected="false"><span data-i18n="page.musicOptions.captain"></span></li>
+              <li id="music-challenge" role="option" data-value="challenge" aria-selected="false"><span data-i18n="page.musicOptions.challenge"></span></li>
+              <li id="music-city" role="option" data-value="city" aria-selected="false"><span data-i18n="page.musicOptions.city"></span></li>
+              <li id="music-collide" role="option" data-value="collide" aria-selected="false"><span data-i18n="page.musicOptions.collide"></span></li>
+              <li id="music-drivingguitar" role="option" data-value="drivingguitar" aria-selected="false"><span data-i18n="page.musicOptions.drivingguitar"></span></li>
+              <li id="music-elemental" role="option" data-value="elemental" aria-selected="false"><span data-i18n="page.musicOptions.elemental"></span></li>
+              <li id="music-epf" role="option" data-value="epf" aria-selected="false"><span data-i18n="page.musicOptions.epf"></span></li>
+              <li id="music-fire" role="option" data-value="fire" aria-selected="false"><span data-i18n="page.musicOptions.fire"></span></li>
+              <li id="music-gearup" role="option" data-value="gearup" aria-selected="false"><span data-i18n="page.musicOptions.gearup"></span></li>
+              <li id="music-geyser" role="option" data-value="geyser" aria-selected="false"><span data-i18n="page.musicOptions.geyser"></span></li>
+              <li id="music-glitter" role="option" data-value="glitter" aria-selected="false"><span data-i18n="page.musicOptions.glitter"></span></li>
+              <li id="music-herbert" role="option" data-value="herbert" aria-selected="false"><span data-i18n="page.musicOptions.herbert"></span></li>
+              <li id="music-howitzer" role="option" data-value="howitzer" aria-selected="false"><span data-i18n="page.musicOptions.howitzer"></span></li>
+              <li id="music-hydraelectrict" role="option" data-value="hydraelectrict" aria-selected="false"><span data-i18n="page.musicOptions.hydraelectrict"></span></li>
+              <li id="music-irish" role="option" data-value="irish" aria-selected="false"><span data-i18n="page.musicOptions.irish"></span></li>
+              <li id="music-letthegames" role="option" data-value="letthegames" aria-selected="false"><span data-i18n="page.musicOptions.letthegames"></span></li>
+              <li id="music-mwave" role="option" data-value="mwave" aria-selected="false"><span data-i18n="page.musicOptions.mwave"></span></li>
+              <li id="music-ninja" role="option" data-value="ninja" aria-selected="false"><span data-i18n="page.musicOptions.ninja"></span></li>
+              <li id="music-organic" role="option" data-value="organic" aria-selected="false"><span data-i18n="page.musicOptions.organic"></span></li>
+              <li id="music-paparazzi" role="option" data-value="paparazzi" aria-selected="false"><span data-i18n="page.musicOptions.paparazzi"></span></li>
+              <li id="music-pirate" role="option" data-value="pirate" aria-selected="false"><span data-i18n="page.musicOptions.pirate"></span></li>
+              <li id="music-pufflelaunch" role="option" data-value="pufflelaunch" aria-selected="false"><span data-i18n="page.musicOptions.pufflelaunch"></span></li>
+              <li id="music-robot" role="option" data-value="robot" aria-selected="false"><span data-i18n="page.musicOptions.robot"></span></li>
+              <li id="music-rumba" role="option" data-value="rumba" aria-selected="false"><span data-i18n="page.musicOptions.rumba"></span></li>
+              <li id="music-samba" role="option" data-value="samba" aria-selected="false"><span data-i18n="page.musicOptions.samba"></span></li>
+              <li id="music-shadow" role="option" data-value="shadow" aria-selected="false"><span data-i18n="page.musicOptions.shadow"></span></li>
+              <li id="music-snow" role="option" data-value="snow" aria-selected="false"><span data-i18n="page.musicOptions.snow"></span></li>
+              <li id="music-standdefend" role="option" data-value="standdefend" aria-selected="false"><span data-i18n="page.musicOptions.standdefend"></span></li>
+              <li id="music-techno" role="option" data-value="techno" aria-selected="false"><span data-i18n="page.musicOptions.techno"></span></li>
+              <li id="music-treasure" role="option" data-value="treasure" aria-selected="false"><span data-i18n="page.musicOptions.treasure"></span></li>
+              <li id="music-tusk" role="option" data-value="tusk" aria-selected="false"><span data-i18n="page.musicOptions.tusk"></span></li>
+              <li id="music-unusedgdtitle" role="option" data-value="unusedgdtitle" aria-selected="false"><span data-i18n="page.musicOptions.unusedgdtitle"></span></li>
+              <li id="music-water" role="option" data-value="water" aria-selected="false"><span data-i18n="page.musicOptions.water"></span></li>
+              <li id="music-water2" role="option" data-value="water2" aria-selected="false"><span data-i18n="page.musicOptions.water2"></span></li>
+              <li id="music-waterbattle" role="option" data-value="waterbattle" aria-selected="false"><span data-i18n="page.musicOptions.waterbattle"></span></li>
+              <li id="music-weelite" role="option" data-value="weelite" aria-selected="false"><span data-i18n="page.musicOptions.weelite"></span></li>
+            </ul>
+            <input type="hidden" id="music-value" value="">
+          </div>
+        </div>
+
+        <button class="btn" type="submit" id="create-button" data-i18n="page.createButton"></button>
         <p class="status" id="create-status" role="status" aria-live="polite"></p>
       </form>
     </section>

@@ -27,6 +27,8 @@ const deckForm = selectElement<HTMLFormElement>("#deck-form");
 const deckInput = selectElement<HTMLTextAreaElement>("#deck-input");
 const deckButton = selectElement<HTMLButtonElement>("#deck-button");
 const deckStatus = selectElement<HTMLParagraphElement>("#deck-status");
+const musicSelect = createCustomSelect("music", () => setStatus(createStatus, ""));
+musicSelect.select("ninja");
 
 const MIN_DECK_AMOUNT = 5;
 
@@ -209,6 +211,13 @@ async function createRoom(): Promise<void> {
     roomNameInput.focus();
     return;
   }
+  const music = musicSelect.value;
+  if (!music) {
+    setStatus(createStatus, text.status.chooseMusic, "error");
+    musicSelect.markInvalid();
+    musicSelect.focus();
+    return;
+  }
   const password = requirePassword(createStatus);
   if (password === null) return;
 
@@ -216,7 +225,7 @@ async function createRoom(): Promise<void> {
   setStatus(createStatus, text.status.creating);
 
   try {
-    const response = await post("/create", { secret: password, name, music: "116" });
+    const response = await post("/create", { secret: password, name, music: `music/${music}` });
     switch (response.status) {
       case 200:
         setStatus(createStatus, text.status.created(name), "success");
