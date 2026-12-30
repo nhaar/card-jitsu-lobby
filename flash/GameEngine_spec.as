@@ -603,7 +603,6 @@ class com.clubpenguin.games.card.GameEngine extends com.clubpenguin.util.StateMa
    {
       // Plays the end-game sequence, displays the winner/tie message, and submits the learning score.
       var endGameSound;
-      var opponentName;
       var resultMessage;
       // State entry: initialize the work for this phase.
        if(sEvent == "enter")
@@ -625,21 +624,28 @@ class com.clubpenguin.games.card.GameEngine extends com.clubpenguin.util.StateMa
          }
          this.sequence.addFunction({i:this,f:"ninjaAnimate",p:["tie",null,true]});
          this.sequence.addDelay(2500);
-         opponentName = this.opponent.nickname;
-         if(opponentName == "Sensei")
+         var winSeat = Number(this.oGameOverData.winseat);
+         var loseSeat = (winSeat + 1) % 2;
+
+         var winnerName = this.seatMap[winSeat].nickname;
+         var loserName = this.seatMap[loseSeat].nickname;
+
+         if(winnerName == "Sensei")
          {
-            opponentName = String(com.clubpenguin.util.LocaleText.getText("sensei_label"));
+            winnerName = String(com.clubpenguin.util.LocaleText.getText("sensei_label"));
          }
-         if(this.oGameOverData.ids.length != 0)
+         if(loserName == "Sensei")
          {
-            resultMessage = (this.oGameOverData.winseat != this.myPlayer.seat ? opponentName : this.myPlayer.nickname) + " " + com.clubpenguin.util.LocaleText.getText("win");
+            loserName = String(com.clubpenguin.util.LocaleText.getText("sensei_label"));
          }
-         else
+
+         resultMessage = winnerName + " " + com.clubpenguin.util.LocaleText.getText("win");
+
+         if(this.oGameOverData.ids.length == 0)
          {
-            resultMessage = com.clubpenguin.util.LocaleText.getTextReplaced("sudden_death",[this.oGameOverData.winseat != this.myPlayer.seat ? this.myPlayer.nickname : opponentName]) + ", \n" + (this.oGameOverData.winseat != this.myPlayer.seat ? opponentName : this.myPlayer.nickname) + " " + com.clubpenguin.util.LocaleText.getText("win");
+            resultMessage = com.clubpenguin.util.LocaleText.getTextReplaced("sudden_death",[loserName]) + ", \n" + resultMessage;
          }
          this.sequence.addFunction({i:com.clubpenguin.games.card.GameEngine.INTERFACE,f:"showPrompt",p:["ok",resultMessage,undefined,com.clubpenguin.util.Delegate.create(this,this.leaveGame)]});
-         this.dLearningManager.sendScore();
       }
       else if(sEvent == "leave")
       {
